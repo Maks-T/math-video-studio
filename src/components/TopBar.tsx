@@ -30,6 +30,7 @@ export function TopBar({ activeTab, onSelectTab, onExportCloud, cloudBusy }: Top
 
         {/* Zone 2: 5 concise single-line navigation links */}
         <nav aria-label="Разделы студии" className="flex items-center gap-6 overflow-x-auto">
+          <a href="?shorts" className="shrink-0 font-bold text-sky-600">TikTok · 13 задач</a>
           {NAV_ITEMS.map((item) => {
             const active = activeTab === item.id;
             return (
