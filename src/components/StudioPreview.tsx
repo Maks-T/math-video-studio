@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pause,
   Play,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { Timeline, VideoProject } from '../types/algebra';
 import { getResolutionDimensions, getSceneAtTime } from '../math/projectBuilder';
+import { challenge } from '../math/practice';
 import { renderFrame } from '../canvas/renderFrame';
 
 interface StudioPreviewProps {
@@ -49,6 +50,22 @@ export function StudioPreview({
 
   const { scene, stepIndex } = getSceneAtTime(project, timeline, currentTimeSec);
 
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState(0);
+  const [choice, setChoice] = useState('');
+  const questions = useMemo(() => project.steps.flatMap((step, i) => {
+    const question = challenge(step);
+    return question ? [{ ...question, expr: step.exprBefore, i }] : [];
+  }), [project.steps]);
+  const current = questions[index];
+  const jump = (n: number) => {
+    setChoice('');
+    setIndex(n);
+    const i = questions[n].i;
+    onSeek(timeline.entries[i].startSec);
+    onSelectStep(i);
+  };
+
   // Pure deterministic canvas paint whenever project, timeline, or time changes
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -67,7 +84,7 @@ export function StudioPreview({
       }
     };
     draw();
-    document.fonts.ready.then(draw);
+    if (document.fonts.status === 'loading') document.fonts.ready.then(draw);
     return () => {
       cancelled = true;
     };
@@ -117,6 +134,37 @@ export function StudioPreview({
           />
         </div>
       </div>
+
+      {questions.length > 0 && <>
+        <button type="button" className="rounded-xl bg-indigo-600 text-white font-bold p-3"
+          onClick={() => {
+            if (isPlaying) onTogglePlay();
+            const next = questions.findIndex(q => q.i >= stepIndex);
+            jump(next < 0 ? 0 : next);
+            dialog.current?.showModal();
+          }}>Решить самому · вопросов в уроке {questions.length}</button>
+        <dialog ref={dialog} aria-label="Самопроверка"
+          className="m-auto w-[min(92vw,640px)] rounded-2xl p-7 bg-slate-950 text-white backdrop:bg-slate-950/95">
+          {current && <div className="grid gap-5 text-center">
+            <div className="text-sky-300">Вопрос {index + 1} из {questions.length}</div>
+            <div className="text-3xl font-bold break-words">{current.expr}</div>
+            <p className="text-xl">{current.prompt}</p>
+            <div className="flex flex-wrap gap-3 justify-center">
+              {current.options.map(value => <button key={value} type="button"
+                aria-pressed={choice === value} onClick={() => setChoice(value)}
+                className="rounded-xl border border-sky-400 px-6 py-3 text-2xl aria-pressed:bg-sky-800">{value}</button>)}
+            </div>
+            <p role="status" className="min-h-8">{choice && (choice === current.answer
+              ? 'Верно! ' + current.reason : 'Пока не сходится. Попробуй ещё раз или посмотри разбор.')}</p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <button type="button" onClick={() => dialog.current?.close()}>Закрыть</button>
+              <button type="button" className="rounded-lg bg-indigo-600 px-4 py-2"
+                onClick={() => { dialog.current?.close(); onTogglePlay(); }}>Смотреть разбор</button>
+              {index + 1 < questions.length && <button type="button" onClick={() => jump(index + 1)}>Дальше →</button>}
+            </div>
+          </div>}
+        </dialog>
+      </>}
 
       {/* Transport & Scrubber Bar */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col gap-3">

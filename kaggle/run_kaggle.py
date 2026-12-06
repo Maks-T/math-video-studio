@@ -24,6 +24,7 @@ import base64
 import concurrent.futures
 import copy
 import functools
+import hashlib
 import http.server
 import json
 import logging
@@ -278,7 +279,7 @@ def ensure_render_dist(repo_dir: Path) -> Path:
     if kaggle_input.exists():
         for p in kaggle_input.rglob("index.html"):
             if "render-dist" in p.parts:
-                candidates.insert(0, p.parent)
+                candidates.append(p.parent)
 
     for c in candidates:
         if (c / "index.html").exists():
@@ -1165,6 +1166,8 @@ def run_course_mode(
     for d in (desktop_dir, mobile_dir, subtitles_dir, scripts_dir, chapters_dir):
         d.mkdir(parents=True, exist_ok=True)
 
+    # A previous dataset can contain videos made with different animation code.
+    renderer = hashlib.sha256((ensure_render_dist(repo_dir) / "index.html").read_bytes()).hexdigest()
     preseed_resume_from_kaggle_input(output_dir)
     maybe_fetch_textbook_pdfs(manifest, output_dir)
 
@@ -1233,27 +1236,37 @@ def run_course_mode(
             out_mp4 = out_dir / f"{slug}.mp4"
             done_json = out_dir / f"{slug}.done.json"
 
-            if done_json.exists() and out_mp4.exists() and out_mp4.stat().st_size > 10240:
-                prev_meta = json.loads(done_json.read_text(encoding="utf-8"))
+            base_proj = lesson["mobileProject"] if is_mobile else lesson["desktopProject"]
+            synced_proj = apply_audio_sync_to_project_json(base_proj, audio_path, synced_dur, synced_markers)
+            digest = hashlib.sha256(renderer.encode())
+            digest.update(json.dumps(synced_proj, sort_keys=True).encode())
+            digest.update(str((encoder, CONFIG["segment_seconds"], CONFIG["frame_format"],
+                               CONFIG["jpeg_quality"], CONFIG["nvenc_cq"], CONFIG["x264_crf"])).encode())
+            if audio_path:
+                with audio_path.open("rb") as voice:
+                    for chunk in iter(lambda: voice.read(1024 * 1024), b""):
+                        digest.update(chunk)
+            key = digest.hexdigest()
+            prev_meta = json.loads(done_json.read_text(encoding="utf-8")) if done_json.exists() else {}
+            if prev_meta.get("render_key") == key and out_mp4.exists() and out_mp4.stat().st_size > 10240:
                 print(f"[SKIP] Уже готово: {out_dir.name}/{out_mp4.name} ({prev_meta.get('size_mb', '?')} МБ)")
                 summary_records.append({
                     "lessonIndex": idx,
                     "slug": slug,
                     "format": fmt,
                     "status": "resumed",
-                    **prev_meta,
+                    **prev_meta, "output_path": str(out_mp4),
                 })
                 save_progress_manifest()
                 continue
 
-            base_proj = lesson["mobileProject"] if is_mobile else lesson["desktopProject"]
-            synced_proj = apply_audio_sync_to_project_json(base_proj, audio_path, synced_dur, synced_markers)
             meta = synced_proj.get("_meta", {})
             width = int(meta.get("width", 1080 if is_mobile else 1920))
             height = int(meta.get("height", 1920 if is_mobile else 1080))
             fps = int(meta.get("fps", CONFIG["fps"]))
 
             job_id = f"{slug}-{'9x16' if is_mobile else '16x9'}"
+            job_id += "-" + key[:16]
             job_tmp = WORK_ROOT / "tmp" / job_id
             job_tmp.mkdir(parents=True, exist_ok=True)
             job_json = job_tmp / "project.json"
@@ -1274,6 +1287,7 @@ def run_course_mode(
                 bundle_dir=None,
                 cleanup_tmp=True,
             )
+            report["render_key"] = key
             done_json.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
             summary_records.append({
                 "lessonIndex": idx,
@@ -1287,7 +1301,8 @@ def run_course_mode(
     if CONFIG["zip_course"]:
         for folder_name in ("desktop-16x9", "mobile-9x16"):
             src = output_dir / folder_name
-            files = [f for f in sorted(src.glob("*.mp4")) if f.is_file()]
+            files = [Path(r["output_path"]) for r in summary_records
+                     if r["status"] in ("done", "resumed") and Path(r["output_path"]).parent == src]
             if not files:
                 continue
             need_bytes = sum(f.stat().st_size for f in files)
@@ -1299,6 +1314,8 @@ def run_course_mode(
                         zf.write(f, arcname=f"{folder_name}/{f.name}")
                 print(f"[ZIP] Создан архив: {zp} ({zp.stat().st_size / (1024 * 1024):.1f} МБ)")
 
+    if not any(r["status"] in ("done", "resumed") for r in summary_records):
+        raise RuntimeError("Нет готовых видео. Проверьте номера уроков и имена файлов озвучки.")
     total_min = (time.perf_counter() - t_course0) / 60.0
     print(f"\n[ГОТОВО] Полный курс собран в {output_dir} за {total_min:.1f} мин. Сводка: {manifest_out_path}")
 

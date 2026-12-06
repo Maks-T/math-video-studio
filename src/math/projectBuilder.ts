@@ -624,6 +624,7 @@ export function getSceneAtTime(
   const historyLines: string[] = [];
   for (let i = 0; i < idx; i++) {
     const prev = project.steps[i];
+    if (prev.animation === "rule_card" || prev.animation === "final_box") historyLines.length = 0;
     if (
       prev.type === 'expand_minus' ||
       prev.type === 'expand_plus' ||

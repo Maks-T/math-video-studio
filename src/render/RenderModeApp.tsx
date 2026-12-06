@@ -72,7 +72,7 @@ export function RenderModeApp() {
       };
     };
 
-    const ensureFontsLoaded = async () => {
+    const fontsReady = (async () => {
       await Promise.all([
         document.fonts.load('500 32px Manrope'),
         document.fonts.load('600 32px Manrope'),
@@ -83,11 +83,15 @@ export function RenderModeApp() {
         document.fonts.load('500 24px "JetBrains Mono"'),
         document.fonts.load('700 24px "JetBrains Mono"'),
       ]);
+      // Cyrillic is a separate unicode-range in Fontsource. Load it before frame zero.
+      await Promise.all(['500', '600', '700', '800'].map(weight =>
+        document.fonts.load(weight + ' 32px Manrope', 'Пример ё − ×')));
+      await document.fonts.load('700 24px "JetBrains Mono"', 'Пример');
       await document.fonts.ready;
-    };
+    })();
 
     const drawExactFrame = async (frameIndex: number): Promise<boolean> => {
-      await ensureFontsLoaded();
+      await fontsReady;
       const canvas = canvasRef.current;
       if (!canvas) return false;
       const d = getResolutionDimensions(projectRef.current);
@@ -117,7 +121,7 @@ export function RenderModeApp() {
           canvasRef.current.width = d.width;
           canvasRef.current.height = d.height;
         }
-        await ensureFontsLoaded();
+        await fontsReady;
         await drawExactFrame(0);
         return buildMeta();
       },
@@ -139,7 +143,7 @@ export function RenderModeApp() {
 
     window.__render = api;
 
-    ensureFontsLoaded().then(async () => {
+    fontsReady.then(async () => {
       if (!mounted) return;
       await drawExactFrame(0);
       window.__renderReady = true;
