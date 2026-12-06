@@ -2,14 +2,15 @@
 """
 АлгебраСтудия — Автономный скрипт для Kaggle Notebook.
 
-Клонирует репозиторий https://github.com/Maks-T/math-video-studio.git (ветка main),
+Клонирует репозиторий https://github.com/Maks-T/math-video-studio.git (ветка mini),
 подготавливает зависимости (Playwright, Chromium, ffmpeg), при необходимости собирает
 render-dist/, берёт project-bundle из /kaggle/input/* (или встроенный проект + WAV-озвучку
 из репозитория), рендерит видео 1080p/30fps в несколько процессов, сводит звук и
 сохраняет итоговый архив в /kaggle/working/result.zip.
+По умолчанию рендерит ОБЕ версии темы: desktop 16:9 (1920x1080) и mobile 9:16 (1080x1920).
 
 Использование в ячейке Kaggle (достаточно вставить и запустить):
-    !git clone --depth 1 --branch main https://github.com/Maks-T/math-video-studio.git /kaggle/working/math-video-studio
+    !git clone --depth 1 --branch mini https://github.com/Maks-T/math-video-studio.git /kaggle/working/math-video-studio
     !python /kaggle/working/math-video-studio/kaggle/run_kaggle.py
 """
 from __future__ import annotations
@@ -38,7 +39,7 @@ from typing import Any, Dict, List, Optional, Tuple
 # Настройки (можно переопределить через переменные окружения)
 # ============================================================================
 REPO_URL = os.environ.get("ALGEBRA_REPO_URL", "https://github.com/Maks-T/math-video-studio.git")
-REPO_BRANCH = os.environ.get("ALGEBRA_REPO_BRANCH", "main")
+REPO_BRANCH = os.environ.get("ALGEBRA_REPO_BRANCH", "mini")
 WORK_ROOT = Path(
     os.environ.get(
         "ALGEBRA_WORK_ROOT",
@@ -64,6 +65,8 @@ CONFIG: Dict[str, Any] = {
     "burn_subtitles": False,
     "audio_mode_override": None,
     "batch_mode": os.environ.get("ALGEBRA_BATCH_MODE", "0") == "1",
+    # Какие версии рендерить: desktop (1920x1080), mobile (1080x1920), source (как в бандле); через запятую
+    "variants": os.environ.get("ALGEBRA_VARIANTS", "desktop,mobile"),
     "max_retries": 3,
     "frame_timeout_ms": 15000,
     "min_free_gb": 1.5,
@@ -71,7 +74,7 @@ CONFIG: Dict[str, Any] = {
 
 
 # ============================================================================
-# 1. Клонирование / обновление репозитория Maks-T/math-video-studio (main)
+# 1. Клонирование / обновление репозитория Maks-T/math-video-studio (mini)
 # ============================================================================
 def ensure_repo_cloned(repo_url: str = REPO_URL, branch: str = REPO_BRANCH, repo_dir: Path = REPO_DIR) -> Path:
     """Клонирует репозиторий или обновляет его до origin/<branch>."""
@@ -346,6 +349,77 @@ def benchmark_encoders(width: int, height: int, fps: int, has_nvenc: bool) -> Tu
     return best, timings
 
 
+def _read_tail(path: Path, limit: int = 1500) -> str:
+    """Последние символы лога ffmpeg (настоящая причина падения)."""
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="ignore").strip()
+    except OSError:
+        return "<лог ffmpeg недоступен>"
+    return text[-limit:] if text else "<ffmpeg ничего не написал в stderr>"
+
+
+def preflight_pipe_encode(
+    encoder: str,
+    width: int,
+    height: int,
+    fps: int,
+    frame_format: str,
+    parallel: int = 1,
+    gpu_index: Optional[int] = None,
+) -> Tuple[bool, str]:
+    """
+    Реальная проверка схемы «кадры -> pipe -> ffmpeg» (как в рендере), в `parallel` процессов сразу.
+    Лавфи-бенчмарк не ловит проблемы NVENC при параллельных сессиях и при вводе через image2pipe.
+    """
+    import io
+    from PIL import Image
+
+    buf = io.BytesIO()
+    img = Image.new("RGB", (width, height), (30, 60, 120))
+    if frame_format == "jpeg":
+        img.save(buf, "JPEG", quality=90)
+        codec = "mjpeg"
+    else:
+        img.save(buf, "PNG")
+        codec = "png"
+    frame = buf.getvalue()
+
+    env = os.environ.copy()
+    if gpu_index is not None and encoder == "h264_nvenc":
+        env["CUDA_VISIBLE_DEVICES"] = str(gpu_index)
+
+    procs: List[subprocess.Popen] = []
+    for _ in range(max(1, parallel)):
+        cmd = [
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+            "-f", "image2pipe", "-vcodec", codec, "-r", str(fps), "-i", "-",
+            *build_video_codec_args(encoder, gpu_index=gpu_index if encoder == "h264_nvenc" else None),
+            "-pix_fmt", "yuv420p", "-f", "null", "-",
+        ]
+        procs.append(subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env))
+
+    for pr in procs:
+        try:
+            assert pr.stdin is not None
+            for _ in range(15):
+                pr.stdin.write(frame)
+            pr.stdin.close()
+        except (BrokenPipeError, OSError):
+            pass  # ffmpeg уже завершился — причину прочитаем из stderr ниже
+
+    errors: List[str] = []
+    for pr in procs:
+        err = pr.stderr.read().decode("utf-8", errors="ignore").strip() if pr.stderr else ""
+        try:
+            rc = pr.wait(timeout=120)
+        except subprocess.TimeoutExpired:
+            pr.kill()
+            rc = -1
+        if rc != 0:
+            errors.append(err[-800:] or f"ffmpeg rc={rc}")
+    return (not errors), "\n".join(errors)
+
+
 @dataclass
 class SegmentTask:
     seg_index: int
@@ -399,9 +473,12 @@ def render_segment_worker(task: SegmentTask) -> Dict[str, Any]:
         if task.gpu_index is not None and task.encoder == "h264_nvenc":
             env["CUDA_VISIBLE_DEVICES"] = str(task.gpu_index)
 
+        err_log = out_mp4.with_suffix(".ffmpeg.log")
+        err_fh: Optional[Any] = None
         proc: Optional[subprocess.Popen[bytes]] = None
         try:
-            proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+            err_fh = open(err_log, "wb")
+            proc = subprocess.Popen(ffmpeg_cmd, stdin=subprocess.PIPE, stderr=err_fh, env=env)
             assert proc.stdin is not None
 
             with sync_playwright() as p:
@@ -420,15 +497,26 @@ def render_segment_worker(task: SegmentTask) -> Dict[str, Any]:
                         "([idx, fmt, q]) => window.__render.getFrameBlob(idx, fmt, q)",
                         [frame_idx, task.frame_format, task.jpeg_quality],
                     )
-                    proc.stdin.write(base64.b64decode(b64))
+                    try:
+                        proc.stdin.write(base64.b64decode(b64))
+                    except (BrokenPipeError, OSError) as pipe_exc:
+                        try:
+                            proc.wait(timeout=10)
+                        except subprocess.TimeoutExpired:
+                            pass
+                        raise RuntimeError(
+                            f"ffmpeg закрыл канал на кадре {frame_idx} (rc={proc.poll()}, кодек {task.encoder}): "
+                            f"{_read_tail(err_log)}"
+                        ) from pipe_exc
 
                 browser.close()
 
             proc.stdin.close()
-            stderr_bytes = proc.stderr.read() if proc.stderr else b""
             rc = proc.wait(timeout=120)
+            err_fh.close()
             if rc != 0:
-                raise RuntimeError(f"ffmpeg exited {rc}: {stderr_bytes.decode('utf-8', errors='ignore')}")
+                raise RuntimeError(f"ffmpeg exited {rc}: {_read_tail(err_log)}")
+            err_log.unlink(missing_ok=True)
 
             tmp_mp4.replace(out_mp4)
             elapsed = round(time.perf_counter() - t0, 3)
@@ -445,8 +533,11 @@ def render_segment_worker(task: SegmentTask) -> Dict[str, Any]:
 
         except Exception as exc:
             last_err = exc
+            print(f"[WARN] Сегмент {task.seg_index}, попытка {attempt}/{task.max_retries}: {exc}", flush=True)
             if proc and proc.poll() is None:
                 proc.kill()
+            if err_fh and not err_fh.closed:
+                err_fh.close()
             if tmp_mp4.exists():
                 tmp_mp4.unlink(missing_ok=True)
             time.sleep(1.5)
@@ -586,43 +677,77 @@ def concat_and_mux(
     return {"has_audio": bool(mixed_audio)}
 
 
-def main() -> None:
-    t_start = time.perf_counter()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+VARIANT_SPECS: Dict[str, Dict[str, Any]] = {
+    "desktop": {"aspect": "16:9", "resolution": "1080p", "width": 1920, "height": 1080},
+    "mobile": {"aspect": "9:16", "resolution": "9:16-1080", "width": 1080, "height": 1920},
+}
+VARIANT_ALIASES = {
+    "pc": "desktop", "16:9": "desktop", "horizontal": "desktop",
+    "phone": "mobile", "9:16": "mobile", "vertical": "mobile", "short": "mobile",
+    "original": "source",
+}
 
-    env_report = inspect_environment()
-    repo_dir = ensure_repo_cloned()
-    ensure_dependencies(env_report)
 
-    render_dist_dir = ensure_render_dist(repo_dir)
-    bundle_dir = resolve_project_bundle(repo_dir)
-    project_json_path = bundle_dir / "project.json"
-    project_data = json.loads(project_json_path.read_text(encoding="utf-8"))
+def parse_variants(raw: str) -> List[str]:
+    """'desktop,mobile' | 'all' | 'mobile' | 'source' -> список уникальных вариантов по порядку."""
+    names: List[str] = []
+    for part in raw.replace(";", ",").split(","):
+        name = part.strip().lower()
+        if not name:
+            continue
+        if name in ("all", "both"):
+            candidates = ["desktop", "mobile"]
+        else:
+            candidates = [VARIANT_ALIASES.get(name, name)]
+        for c in candidates:
+            if c not in VARIANT_SPECS and c != "source":
+                raise ValueError(f"Неизвестный вариант '{c}'. Допустимо: desktop, mobile, source (или all).")
+            if c not in names:
+                names.append(c)
+    return names or ["desktop", "mobile"]
 
-    meta_hint = project_data.get("_meta", {})
-    width = int(meta_hint.get("width", CONFIG["width"]))
-    height = int(meta_hint.get("height", CONFIG["height"]))
-    fps = int(meta_hint.get("fps", CONFIG["fps"]))
-    workers = (
-        auto_worker_count(env_report["ram_gb"], env_report["cpu_count"])
-        if CONFIG["workers"] == "auto"
-        else int(CONFIG["workers"])
-    )
 
-    has_nvenc = bool(env_report["codecs"].get("h264_nvenc") and len(env_report["gpus"]) > 0)
-    if CONFIG["encoder_mode"] == "auto":
-        encoder, bench = benchmark_encoders(width, height, fps, has_nvenc)
-        print(f"[OK] Кодек выбран автоматически: {encoder} (замер: {bench})")
-    elif CONFIG["encoder_mode"] == "nvenc" and has_nvenc:
-        encoder = "h264_nvenc"
-    else:
-        encoder = "libx264"
+def make_variant_project(project_data: Dict[str, Any], variant: str, bundle_project_path: Path) -> Tuple[Path, int, int]:
+    """
+    Делает project.json под нужный формат: те же шаги, озвучка и тайминги, меняются только
+    style.aspectRatio и exportSettings.resolution (по ним рендерер выбирает 1920x1080 или 1080x1920).
+    """
+    meta = project_data.get("_meta", {})
+    if variant == "source":
+        return bundle_project_path, int(meta.get("width", CONFIG["width"])), int(meta.get("height", CONFIG["height"]))
 
-    server, render_url = start_static_server(render_dist_dir)
-    print(f"[OK] Статический сервер запущен: {render_url}")
+    spec = VARIANT_SPECS[variant]
+    data = json.loads(json.dumps(project_data))
+    data.setdefault("style", {})["aspectRatio"] = spec["aspect"]
+    data.setdefault("exportSettings", {})["resolution"] = spec["resolution"]
+    vmeta = data.setdefault("_meta", {})
+    vmeta["width"], vmeta["height"] = spec["width"], spec["height"]
 
+    out_dir = WORK_ROOT / "variants" / variant
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / "project.json"
+    out_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return out_path, spec["width"], spec["height"]
+
+
+def render_variant(
+    variant: str,
+    project_data: Dict[str, Any],
+    bundle_dir: Path,
+    render_url: str,
+    encoder: str,
+    workers: int,
+    gpus: List[Dict[str, Any]],
+    output_dir: Path,
+) -> Dict[str, Any]:
     from playwright.sync_api import sync_playwright
     from tqdm.auto import tqdm
+
+    t_var = time.perf_counter()
+    slug = project_data.get("id", "algebra-lesson")
+    var_slug = f"{slug}-{variant}"
+    project_json_path, width, height = make_variant_project(project_data, variant, bundle_dir / "project.json")
+    fps = int(project_data.get("_meta", {}).get("fps", CONFIG["fps"]))
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
@@ -632,15 +757,17 @@ def main() -> None:
         render_meta = page.evaluate("(raw) => window.__render.loadProject(raw)", project_json_path.read_text(encoding="utf-8"))
         browser.close()
 
+    # Размер и fps берём у самого рендерера — это то, что реально будет нарисовано
+    width = int(render_meta.get("width", width))
+    height = int(render_meta.get("height", height))
+    fps = int(render_meta.get("fps", fps))
     total_frames = int(render_meta["totalFrames"])
     duration_sec = float(render_meta["durationSec"])
-    slug = project_data.get("id", "algebra-lesson")
-    tmp_dir = WORK_ROOT / "tmp" / slug
+
+    tmp_dir = WORK_ROOT / "tmp" / var_slug
     tmp_dir.mkdir(parents=True, exist_ok=True)
     log_path = WORK_ROOT / "render.log"
-
     seg_frames = max(fps * 2, int(CONFIG["segment_seconds"] * fps))
-    gpus = env_report.get("gpus", [])
     tasks: List[SegmentTask] = []
     seg_files: List[Path] = []
 
@@ -679,39 +806,122 @@ def main() -> None:
         )
         seg_files.append(out_mp4)
 
-    print(f"[RENDER] {project_data.get('name', slug)} | {width}x{height}@{fps} | {total_frames} кадров ({duration_sec:.1f}с) | {workers} воркеров")
+    print(f"[RENDER:{variant}] {project_data.get('name', slug)} | {width}x{height}@{fps} | {total_frames} кадров ({duration_sec:.1f}с) | {workers} воркеров")
     with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(render_segment_worker, t): t for t in tasks}
-        with tqdm(total=total_frames, unit="кадр", desc=f"Рендер {slug}") as bar:
-            for fut in concurrent.futures.as_completed(futures):
-                res = fut.result()
-                bar.update(res["frames"])
+        with tqdm(total=total_frames, unit="кадр", desc=f"Рендер {var_slug}") as bar:
+            try:
+                for fut in concurrent.futures.as_completed(futures):
+                    res = fut.result()
+                    bar.update(res["frames"])
+            except BaseException:
+                for f in futures:
+                    f.cancel()
+                raise
 
-    output_dir = WORK_ROOT / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    final_mp4 = output_dir / f"{slug}.mp4"
-    mux_res = concat_and_mux(slug, seg_files, bundle_dir, duration_sec, final_mp4, encoder)
-
-    for extra in ("subtitles.srt", "narration.txt", "chapters.txt", "narration.json"):
-        src = bundle_dir / extra
-        if src.exists():
-            shutil.copy2(src, output_dir / extra)
+    final_mp4 = output_dir / f"{slug}_{variant}_{width}x{height}.mp4"
+    mux_res = concat_and_mux(var_slug, seg_files, bundle_dir, duration_sec, final_mp4, encoder)
 
     probe_raw = subprocess.check_output(
         ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(final_mp4)],
         text=True,
     )
     probe = json.loads(probe_raw)
+    v_stream = next((st for st in probe.get("streams", []) if st.get("codec_type") == "video"), {})
     report = {
+        "variant": variant,
+        "file": final_mp4.name,
+        "resolution": f"{v_stream.get('width', width)}x{v_stream.get('height', height)}",
+        "fps": fps,
+        "frames": total_frames,
+        "duration_sec": round(duration_sec, 2),
+        "has_audio": mux_res["has_audio"],
+        "video_size_mb": round(final_mp4.stat().st_size / (1024 * 1024), 2),
+        "elapsed_sec": round(time.perf_counter() - t_var, 2),
+    }
+    print(f"[OK:{variant}] {final_mp4.name} | {report['resolution']} | {report['video_size_mb']} МБ | {report['elapsed_sec']} с")
+    shutil.rmtree(tmp_dir, ignore_errors=True)  # освобождаем место перед следующим вариантом
+    return report
+
+
+def main() -> None:
+    t_start = time.perf_counter()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+
+    env_report = inspect_environment()
+    repo_dir = ensure_repo_cloned()
+    ensure_dependencies(env_report)
+
+    render_dist_dir = ensure_render_dist(repo_dir)
+    bundle_dir = resolve_project_bundle(repo_dir)
+    project_json_path = bundle_dir / "project.json"
+    project_data = json.loads(project_json_path.read_text(encoding="utf-8"))
+    slug = project_data.get("id", "algebra-lesson")
+
+    variants = parse_variants(str(CONFIG["variants"]))
+    print(f"[PLAN] Тема: {project_data.get('name', slug)} | варианты: {', '.join(variants)}")
+
+    # Размеры первого варианта — для выбора кодека и проверки pipe-кодирования
+    _, width, height = make_variant_project(project_data, variants[0], project_json_path)
+    fps = int(project_data.get("_meta", {}).get("fps", CONFIG["fps"]))
+    workers = (
+        auto_worker_count(env_report["ram_gb"], env_report["cpu_count"])
+        if CONFIG["workers"] == "auto"
+        else int(CONFIG["workers"])
+    )
+
+    has_nvenc = bool(env_report["codecs"].get("h264_nvenc") and len(env_report["gpus"]) > 0)
+    if CONFIG["encoder_mode"] == "auto":
+        encoder, bench = benchmark_encoders(width, height, fps, has_nvenc)
+        print(f"[OK] Кодек выбран автоматически: {encoder} (замер: {bench})")
+    elif CONFIG["encoder_mode"] == "nvenc" and has_nvenc:
+        encoder = "h264_nvenc"
+    else:
+        encoder = "libx264"
+
+    gpus = env_report.get("gpus", [])
+    if encoder == "h264_nvenc" and workers > 2:
+        workers = 2  # лимит одновременных NVENC-сессий / стабильность
+        print("[INFO] NVENC: ограничиваем число воркеров до 2.")
+
+    pre_gpu = gpus[0]["index"] if (gpus and encoder == "h264_nvenc") else None
+    ok, pre_err = preflight_pipe_encode(encoder, width, height, fps, CONFIG["frame_format"], parallel=workers, gpu_index=pre_gpu)
+    if not ok and encoder == "h264_nvenc":
+        print(f"[WARN] NVENC не прошёл проверку pipe-кодирования, переключаемся на libx264:\n{pre_err}")
+        encoder = "libx264"
+        ok, pre_err = preflight_pipe_encode(encoder, width, height, fps, CONFIG["frame_format"], parallel=workers)
+    if not ok:
+        raise RuntimeError(
+            f"ffmpeg ({encoder}) не смог закодировать тестовые кадры из pipe:\n{pre_err}\n"
+            "Попробуйте ALGEBRA_WORKERS=1 и ALGEBRA_FRAME_FORMAT=jpeg."
+        )
+    print(f"[OK] Проверка pipe-кодирования пройдена: {encoder}, параллельно {workers}")
+
+    server, render_url = start_static_server(render_dist_dir)
+    print(f"[OK] Статический сервер запущен: {render_url}")
+
+    output_dir = WORK_ROOT / "output"
+    if output_dir.exists():
+        shutil.rmtree(output_dir, ignore_errors=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    reports: List[Dict[str, Any]] = []
+    for variant in variants:
+        reports.append(render_variant(variant, project_data, bundle_dir, render_url, encoder, workers, gpus, output_dir))
+
+    for extra in ("subtitles.srt", "narration.txt", "chapters.txt", "narration.json"):
+        src = bundle_dir / extra
+        if src.exists():
+            shutil.copy2(src, output_dir / extra)
+
+    summary = {
         "project": project_data.get("name"),
         "encoder": encoder,
         "workers": workers,
-        "has_audio": mux_res["has_audio"],
+        "variants": reports,
         "elapsed_sec": round(time.perf_counter() - t_start, 2),
-        "video_size_mb": round(final_mp4.stat().st_size / (1024 * 1024), 2),
-        "streams": len(probe.get("streams", [])),
     }
-    (output_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    (output_dir / "report.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     result_zip = WORK_ROOT / "result.zip"
     with zipfile.ZipFile(result_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
@@ -720,8 +930,12 @@ def main() -> None:
                 zf.write(f, arcname=f.relative_to(output_dir))
 
     shutil.rmtree(WORK_ROOT / "tmp", ignore_errors=True)
+    shutil.rmtree(WORK_ROOT / "variants", ignore_errors=True)
     server.shutdown()
-    print(f"[ГОТОВО] {result_zip} ({result_zip.stat().st_size / (1024 * 1024):.2f} МБ) за {report['elapsed_sec']} с")
+    print("[ГОТОВО] Файлы в /kaggle/working/output/:")
+    for r in reports:
+        print(f"   • {r['file']}  ({r['resolution']}, {r['video_size_mb']} МБ)")
+    print(f"[ГОТОВО] {result_zip} ({result_zip.stat().st_size / (1024 * 1024):.2f} МБ) за {summary['elapsed_sec']} с")
 
 
 if __name__ == "__main__":

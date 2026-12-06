@@ -88,7 +88,7 @@ const diffOfSquaresRule: RuleDefinition = {
 
 ## 4. Облачный рендер в Kaggle Notebook
 
-### Быстрый запуск в 1 ячейку (клон из GitHub `Maks-T/math-video-studio`, ветка `main`)
+### Быстрый запуск в 1 ячейку (клон из GitHub `Maks-T/math-video-studio`, ветка `mini`)
 
 Включите **Internet On** (и при желании **GPU T4 x2 / P100**) в настройках ноутбука Kaggle, вставьте этот код в одну ячейку и нажмите **Run**:
 
@@ -97,7 +97,7 @@ import os, subprocess, sys
 from pathlib import Path
 
 REPO_URL = "https://github.com/Maks-T/math-video-studio.git"
-BRANCH = "main"
+BRANCH = "mini"
 REPO_DIR = Path("/kaggle/working/math-video-studio")
 
 if REPO_DIR.exists():
@@ -111,7 +111,7 @@ os.chdir(REPO_DIR)
 subprocess.check_call([sys.executable, str(REPO_DIR / "kaggle" / "run_kaggle.py")])
 ```
 
-Скрипт сам склонирует `Maks-T/math-video-studio` (`main`), проверит зависимости, возьмёт ваш `project-bundle` из `/kaggle/input/*` (или встроенный проект с WAV-озвучкой из репозитория), отрендерит 1080p MP4 со звуком и соберёт `/kaggle/working/result.zip`.
+Скрипт сам склонирует `Maks-T/math-video-studio` (`mini`), проверит зависимости, возьмёт ваш `project-bundle` из `/kaggle/input/*` (или встроенный проект с WAV-озвучкой из репозитория), отрендерит 1080p MP4 со звуком и соберёт `/kaggle/working/result.zip`.
 
 ### Пошаговый ноутбук (`kaggle/algebra_video_render.ipynb`)
 1. Загрузите `kaggle/algebra_video_render.ipynb` в Kaggle Notebooks.
@@ -280,3 +280,18 @@ STATIC_SERVER, RENDER_URL = start_static_server(RENDER_DIST_DIR)
 
 ### Ячейка 10 — Диагностика (`diagnostics_bundle.txt`)
 Сохраняет `ENV_REPORT`, `CONFIG`, `nvidia-smi`, `ffmpeg -version` и `render.log` в один файл для отладки.
+
+## Kaggle: переменные окружения и диагностика
+
+Задайте до запуска `run_kaggle.py` (`os.environ[...] = ...`):
+
+| Переменная | Значения | Зачем |
+|---|---|---|
+| `ALGEBRA_VARIANTS` | `desktop,mobile` (по умолчанию) / `desktop` / `mobile` / `source` | Какие версии темы рендерить: 1920×1080 и/или 1080×1920 |
+| `ALGEBRA_ENCODER` | `auto` / `nvenc` / `cpu` | `cpu` = libx264, самый надёжный вариант |
+| `ALGEBRA_WORKERS` | `auto` или число | при `Broken pipe` попробуйте `2` или `1` |
+| `ALGEBRA_FRAME_FORMAT` | `png` / `jpeg` | `jpeg` легче по памяти и каналу |
+
+Перед рендером скрипт делает реальную проверку «кадры → pipe → ffmpeg» в нужное число процессов;
+если NVENC не проходит, автоматически используется libx264. Если ffmpeg всё же упадёт, его текст ошибки
+выводится в консоль (`[WARN] Сегмент ...`) и сохраняется рядом с сегментом в `*.ffmpeg.log`.
