@@ -19,8 +19,8 @@ os.environ["ALGEBRA_REPO_BRANCH"] = BRANCH
 # ---- Клонирование / обновление репозитория -----------------------------------
 if (REPO_DIR / ".git").exists():
     subprocess.check_call(["git", "-C", str(REPO_DIR), "fetch", "--depth", "1", "origin", BRANCH])
-    subprocess.check_call(["git", "-C", str(REPO_DIR), "checkout", "-B", BRANCH, f"origin/{BRANCH}"])
-    subprocess.check_call(["git", "-C", str(REPO_DIR), "reset", "--hard", f"origin/{BRANCH}"])
+    subprocess.check_call(["git", "-C", str(REPO_DIR), "checkout", "-B", BRANCH, "FETCH_HEAD"])
+    subprocess.check_call(["git", "-C", str(REPO_DIR), "reset", "--hard", "FETCH_HEAD"])
 else:
     subprocess.check_call(["git", "clone", "--depth", "1", "--branch", BRANCH, REPO_URL, str(REPO_DIR)])
 

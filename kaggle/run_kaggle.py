@@ -88,8 +88,8 @@ def ensure_repo_cloned(repo_url: str = REPO_URL, branch: str = REPO_BRANCH, repo
     if (repo_dir / ".git").exists():
         print(f"[GIT] Обновляем {repo_dir} из {repo_url} ({branch})...")
         subprocess.check_call(["git", "-C", str(repo_dir), "fetch", "--depth", "1", "origin", branch])
-        subprocess.check_call(["git", "-C", str(repo_dir), "checkout", branch])
-        subprocess.check_call(["git", "-C", str(repo_dir), "reset", "--hard", f"origin/{branch}"])
+        subprocess.check_call(["git", "-C", str(repo_dir), "checkout", "-B", branch, "FETCH_HEAD"])
+        subprocess.check_call(["git", "-C", str(repo_dir), "reset", "--hard", "FETCH_HEAD"])
     else:
         if repo_dir.exists():
             shutil.rmtree(repo_dir, ignore_errors=True)
@@ -365,7 +365,7 @@ def preflight_pipe_encode(
     fps: int,
     frame_format: str,
     parallel: int = 1,
-    gpu_index: Optional[int] = None,
+    gpu_indices: Optional[List[int]] = None,
 ) -> Tuple[bool, str]:
     """
     Реальная проверка схемы «кадры -> pipe -> ffmpeg» (как в рендере), в `parallel` процессов сразу.
@@ -385,15 +385,14 @@ def preflight_pipe_encode(
     frame = buf.getvalue()
 
     env = os.environ.copy()
-    if gpu_index is not None and encoder == "h264_nvenc":
-        env["CUDA_VISIBLE_DEVICES"] = str(gpu_index)
 
     procs: List[subprocess.Popen] = []
-    for _ in range(max(1, parallel)):
+    for i in range(max(1, parallel)):
+        gpu_index = gpu_indices[i % len(gpu_indices)] if (gpu_indices and encoder == "h264_nvenc") else None
         cmd = [
             "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
             "-f", "image2pipe", "-vcodec", codec, "-r", str(fps), "-i", "-",
-            *build_video_codec_args(encoder, gpu_index=gpu_index if encoder == "h264_nvenc" else None),
+            *build_video_codec_args(encoder, gpu_index=gpu_index),
             "-pix_fmt", "yuv420p", "-f", "null", "-",
         ]
         procs.append(subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, env=env))
@@ -469,9 +468,9 @@ def render_segment_worker(task: SegmentTask) -> Dict[str, Any]:
             "-pix_fmt", "yuv420p", "-r", str(task.fps), "-movflags", "+faststart", str(tmp_mp4),
         ]
 
+        # Выбор GPU только через "-gpu N". Нельзя одновременно ставить CUDA_VISIBLE_DEVICES:
+        # тогда виден один девайс с индексом 0, а "-gpu 1" даёт "No capable devices found".
         env = os.environ.copy()
-        if task.gpu_index is not None and task.encoder == "h264_nvenc":
-            env["CUDA_VISIBLE_DEVICES"] = str(task.gpu_index)
 
         err_log = out_mp4.with_suffix(".ffmpeg.log")
         err_fh: Optional[Any] = None
@@ -884,8 +883,8 @@ def main() -> None:
         workers = 2  # лимит одновременных NVENC-сессий / стабильность
         print("[INFO] NVENC: ограничиваем число воркеров до 2.")
 
-    pre_gpu = gpus[0]["index"] if (gpus and encoder == "h264_nvenc") else None
-    ok, pre_err = preflight_pipe_encode(encoder, width, height, fps, CONFIG["frame_format"], parallel=workers, gpu_index=pre_gpu)
+    pre_gpus = [g["index"] for g in gpus] if (gpus and encoder == "h264_nvenc") else None
+    ok, pre_err = preflight_pipe_encode(encoder, width, height, fps, CONFIG["frame_format"], parallel=max(workers, len(pre_gpus or [])), gpu_indices=pre_gpus)
     if not ok and encoder == "h264_nvenc":
         print(f"[WARN] NVENC не прошёл проверку pipe-кодирования, переключаемся на libx264:\n{pre_err}")
         encoder = "libx264"
@@ -907,7 +906,16 @@ def main() -> None:
 
     reports: List[Dict[str, Any]] = []
     for variant in variants:
-        reports.append(render_variant(variant, project_data, bundle_dir, render_url, encoder, workers, gpus, output_dir))
+        try:
+            reports.append(render_variant(variant, project_data, bundle_dir, render_url, encoder, workers, gpus, output_dir))
+        except RuntimeError as exc:
+            if encoder != "h264_nvenc":
+                raise
+            # NVENC упал посреди рендера: сегменты разных кодеков склеивать нельзя — начинаем вариант заново на CPU
+            print(f"[WARN] NVENC не справился ({str(exc)[:300]}). Перерендериваем '{variant}' на libx264.", flush=True)
+            shutil.rmtree(WORK_ROOT / "tmp" / f"{slug}-{variant}", ignore_errors=True)
+            encoder = "libx264"
+            reports.append(render_variant(variant, project_data, bundle_dir, render_url, encoder, workers, [], output_dir))
 
     for extra in ("subtitles.srt", "narration.txt", "chapters.txt", "narration.json"):
         src = bundle_dir / extra
