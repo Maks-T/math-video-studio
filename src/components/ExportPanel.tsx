@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Archive,
+  Check,
   CheckCircle2,
   CloudUpload,
+  Copy,
   Download,
   Film,
   FolderOpen,
@@ -15,7 +17,7 @@ import {
 import type { ExportSettings, Timeline, VideoProject } from '../types/algebra';
 import { runPreExportChecklist } from '../math/projectBuilder';
 import { formatChaptersTxt } from '../math/spokenMath';
-import { mixProjectAudioBuffer } from '../audio/audioManager';
+import { decodeAudioFile, mixProjectAudioBuffer } from '../audio/audioManager';
 import {
   exportProjectVideo,
   supportsWebCodecsMp4,
@@ -55,7 +57,27 @@ export function ExportPanel({
   const [exportError, setExportError] = useState<string | null>(null);
   const [savedProjects, setSavedProjects] = useState<VideoProject[]>([]);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  const [kaggleCopied, setKaggleCopied] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+
+  const kaggleCloneSnippet = [
+    'import os, subprocess, sys',
+    'from pathlib import Path',
+    '',
+    'REPO_URL = "https://github.com/Maks-T/math-video-studio.git"',
+    'BRANCH = "main"',
+    'REPO_DIR = Path("/kaggle/working/math-video-studio")',
+    '',
+    'if REPO_DIR.exists():',
+    '    subprocess.check_call(["git", "-C", str(REPO_DIR), "fetch", "origin", BRANCH])',
+    '    subprocess.check_call(["git", "-C", str(REPO_DIR), "checkout", BRANCH])',
+    '    subprocess.check_call(["git", "-C", str(REPO_DIR), "reset", "--hard", f"origin/{BRANCH}"])',
+    'else:',
+    '    subprocess.check_call(["git", "clone", "--depth", "1", "--branch", BRANCH, REPO_URL, str(REPO_DIR)])',
+    '',
+    'os.chdir(REPO_DIR)',
+    'subprocess.check_call([sys.executable, str(REPO_DIR / "kaggle" / "run_kaggle.py")])',
+  ].join('\n');
 
   const checklist = runPreExportChecklist(project, timeline);
   const chaptersText = formatChaptersTxt(timeline);
@@ -73,6 +95,18 @@ export function ExportPanel({
     abortRef.current = controller;
 
     try {
+      if (
+        project.audio.mode === 'single' &&
+        project.audio.singleAudioUrl &&
+        !decodedAudioMap.has('__single__')
+      ) {
+        const resp = await fetch(project.audio.singleAudioUrl);
+        if (resp.ok) {
+          const blob = await resp.blob();
+          const decoded = await decodeAudioFile(blob);
+          decodedAudioMap.set('__single__', decoded.buffer);
+        }
+      }
       const mixedAudio = await mixProjectAudioBuffer(project, timeline, decodedAudioMap);
       const effectiveProject: VideoProject = {
         ...project,
@@ -344,6 +378,47 @@ export function ExportPanel({
               <span>Архив проекта (.zip)</span>
             </button>
           </div>
+        </div>
+
+        {/* Kaggle GitHub Clone One-Cell Script */}
+        <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-slate-700 dark:text-slate-300">
+              Скрипт для Kaggle (клон Maks-T/math-video-studio · main)
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(kaggleCloneSnippet);
+                    setKaggleCopied(true);
+                    setTimeout(() => setKaggleCopied(false), 1800);
+                  } catch {
+                    // ignore clipboard failure
+                  }
+                }}
+                className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 font-semibold hover:underline cursor-pointer"
+              >
+                {kaggleCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{kaggleCopied ? 'Скопировано' : 'Копировать'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => triggerTextDownload(kaggleCloneSnippet, 'kaggle_clone_and_render.py')}
+                className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 font-semibold hover:underline cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>.py</span>
+              </button>
+            </div>
+          </div>
+          <pre
+            data-testid="kaggle-clone-script"
+            className="p-2.5 text-[11px] font-mono bg-slate-50 dark:bg-slate-950 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 max-h-36 overflow-y-auto"
+          >
+            {kaggleCloneSnippet}
+          </pre>
         </div>
 
         {/* YouTube Chapters preview & download */}

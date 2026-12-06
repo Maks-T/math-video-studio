@@ -1,0 +1,2903 @@
+{
+  "id": "full-topic-brackets",
+  "name": "Раскрытие скобок и приведение подобных: (2a + 3b) + (a − b)",
+  "topicTitle": "Раскрытие скобок и приведение подобных",
+  "template": "full_topic",
+  "expressions": [
+    "(2a + 3b) + (a - b)",
+    "5 - (3x - 2)",
+    "-6(2t - 3) + 5(t + 7)",
+    "-5a(2a^2 - 3ab)"
+  ],
+  "steps": [
+    {
+      "id": "topic-intro",
+      "type": "title",
+      "title": "Вступление к теме",
+      "ruleName": "Раскрытие скобок и приведение подобных",
+      "ruleShort": "От простого к сложному: 4 примера + шпаргалка + мини-викторина",
+      "exprBefore": "(2a + 3b) + (a − b)",
+      "exprAfter": "(2a + 3b) + (a − b)",
+      "actions": [],
+      "narration": "Привет! Сегодня разбираем всю тему целиком: Раскрытие скобок и приведение подобных. Пройдём четыре примеров от простого к сложному, а в конце проверим себя мини-викториной.",
+      "animation": "title_card",
+      "durationSec": 12.28
+    },
+    {
+      "id": "ex-1-intro",
+      "type": "rule",
+      "title": "Пример 1: Плюс перед скобкой",
+      "ruleName": "Пример 1 из 4",
+      "ruleShort": "Если перед скобкой стоит плюс, просто убираем скобки — все знаки внутри сохраняются.",
+      "exprBefore": "(2a + 3b) + (a − b)",
+      "exprAfter": "(2a + 3b) + (a − b)",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 2,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "a"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "b"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "a"
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "b"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 2,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "a"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "b"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "a"
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "b"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "narration": "Пример номер один. Разбираем выражение: скобка, два а плюс три бэ, закрывающая скобка плюс, скобка, а минус бэ, закрывающая скобка. Главный приём здесь — плюс перед скобкой.",
+      "animation": "rule_card",
+      "durationSec": 13.66
+    },
+    {
+      "type": "expand_plus",
+      "title": "Пример 1: Раскрываем скобки с плюсом",
+      "ruleName": "Плюс перед скобкой",
+      "ruleShort": "Перед скобкой стоит плюс — убираем скобки, все знаки сохраняются.",
+      "exprBefore": "(2a + 3b) + (a − b)",
+      "exprAfter": "2a + 3b + (a − b)",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 2,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "a"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "b"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "a"
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "b"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 2,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "a"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "b"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "a"
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "b"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "animation": "plus_dissolve",
+      "id": "ex-1-step-1",
+      "narration": "Перед скобкой стоит плюс, а значит, мы просто убираем скобки. Все знаки внутри остаются прежними. Получаем: два а плюс три бэ плюс, скобка, а минус бэ, закрывающая скобка.",
+      "durationSec": 14.32
+    },
+    {
+      "type": "expand_plus",
+      "title": "Пример 1: Раскрываем скобки с плюсом",
+      "ruleName": "Плюс перед скобкой",
+      "ruleShort": "Перед скобкой стоит плюс — убираем скобки, все знаки сохраняются.",
+      "exprBefore": "2a + 3b + (a − b)",
+      "exprAfter": "2a + 3b + a − b",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 2,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "a"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "b"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "a"
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "b"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 2,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "a"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "b"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "var",
+              "name": "a"
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "var",
+              "name": "b"
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "animation": "plus_dissolve",
+      "id": "ex-1-step-2",
+      "narration": "Раскрываем скобки с плюсом: знаки не меняются, слагаемые просто выходят из скобок. Получаем: два а плюс три бэ плюс а минус бэ.",
+      "durationSec": 11.55
+    },
+    {
+      "type": "collect_like",
+      "title": "Пример 1: Приводим подобные слагаемые",
+      "ruleName": "Подобные слагаемые",
+      "ruleShort": "Одинаковая буквенная часть и степени — складываем коэффициенты. Разные степени не складываются!",
+      "exprBefore": "2a + 3b + a − b",
+      "exprAfter": "3a + 2b",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 2,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "a"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "b"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "var",
+              "name": "a"
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "var",
+              "name": "b"
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "a"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 2,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "kind": "like_group",
+          "groupKey": "a",
+          "varPartLabel": "a",
+          "colorIndex": 0,
+          "shape": "underline",
+          "terms": [
+            "2a",
+            "a"
+          ],
+          "coeffExpression": "2 + 1 = 3",
+          "resultTerm": "3a"
+        },
+        {
+          "kind": "like_group",
+          "groupKey": "b",
+          "varPartLabel": "b",
+          "colorIndex": 1,
+          "shape": "double",
+          "terms": [
+            "3b",
+            "−b"
+          ],
+          "coeffExpression": "3 − 1 = 2",
+          "resultTerm": "2b"
+        }
+      ],
+      "animation": "like_terms_slide",
+      "id": "ex-1-step-3",
+      "narration": "Группируем подобные слагаемые по буквенной части и складываем числа перед ними. Слагаемые с а: два плюс один равно три, получаем три а. Слагаемые с бэ: три минус один равно два, получаем два бэ. Остаётся: три а плюс два бэ.",
+      "durationSec": 19.8
+    },
+    {
+      "id": "ex-1-final",
+      "type": "final",
+      "title": "Ответ (пример 1)",
+      "ruleName": "Итог примера 1",
+      "ruleShort": "Переходим к следующему уровню сложности.",
+      "exprBefore": "(2a + 3b) + (a − b)",
+      "exprAfter": "3a + 2b",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 2,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "a"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "b"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "a"
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "var",
+                      "name": "b"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "a"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 2,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "narration": "Ответ в примере номер один: три а плюс два бэ.",
+      "animation": "final_box",
+      "durationSec": 5.62
+    },
+    {
+      "id": "ex-2-intro",
+      "type": "rule",
+      "title": "Пример 2: Минус перед скобкой",
+      "ruleName": "Пример 2 из 4",
+      "ruleShort": "Минус перед скобкой меняет знак каждого слагаемого внутри на противоположный.",
+      "exprBefore": "5 − (3x − 2)",
+      "exprAfter": "5 − (3x − 2)",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "x"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "number",
+                      "value": {
+                        "num": 2,
+                        "den": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "x"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "number",
+                      "value": {
+                        "num": 2,
+                        "den": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "narration": "Пример номер два. Разбираем выражение: пять минус, скобка, три икс минус два, закрывающая скобка. Главный приём здесь — минус перед скобкой.",
+      "animation": "rule_card",
+      "durationSec": 10.89
+    },
+    {
+      "type": "expand_minus",
+      "title": "Пример 2: Раскрываем скобки с минусом",
+      "ruleName": "Минус перед скобкой",
+      "ruleShort": "Знак «−» перед скобкой меняет знак каждого слагаемого внутри на противоположный.",
+      "exprBefore": "5 − (3x − 2)",
+      "exprAfter": "5 − 3x + 2",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "x"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "number",
+                      "value": {
+                        "num": 2,
+                        "den": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "x"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 2,
+                "den": 1
+              }
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "kind": "sign_flip",
+          "termLabel": "3x",
+          "originalSign": "+",
+          "hadHiddenPlus": true,
+          "newSign": "−",
+          "resultTerm": "−3x"
+        },
+        {
+          "kind": "sign_flip",
+          "termLabel": "2",
+          "originalSign": "−",
+          "hadHiddenPlus": false,
+          "newSign": "+",
+          "resultTerm": "+2"
+        }
+      ],
+      "animation": "minus_fly_flip",
+      "zoomTarget": true,
+      "id": "ex-2-step-1",
+      "narration": "Здесь перед скобкой минус — самый коварный момент! Меняем знак у каждого слагаемого внутри по очереди. У первого слагаемого три икс стоял скрытый плюс, значит оно становится минус три икс. Минус два меняется на плюс два. Получаем: пять минус три икс плюс два.",
+      "durationSec": 21.85
+    },
+    {
+      "type": "collect_like",
+      "title": "Пример 2: Приводим подобные слагаемые",
+      "ruleName": "Подобные слагаемые",
+      "ruleShort": "Одинаковая буквенная часть и степени — складываем коэффициенты. Разные степени не складываются!",
+      "exprBefore": "5 − 3x + 2",
+      "exprAfter": "7 − 3x",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "x"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 2,
+                "den": 1
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 7,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "x"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "kind": "like_group",
+          "groupKey": "const",
+          "varPartLabel": "числа",
+          "colorIndex": 0,
+          "shape": "underline",
+          "terms": [
+            "5",
+            "2"
+          ],
+          "coeffExpression": "5 + 2 = 7",
+          "resultTerm": "7"
+        }
+      ],
+      "animation": "like_terms_slide",
+      "id": "ex-2-step-2",
+      "narration": "Группируем подобные слагаемые по буквенной части и складываем числа перед ними. Складываем числа: пять плюс два равно семь. Остаётся: семь минус три икс.",
+      "durationSec": 12.42
+    },
+    {
+      "type": "sort_standard",
+      "title": "Пример 2: Записываем в стандартном виде",
+      "ruleName": "Стандартный вид многочлена",
+      "ruleShort": "Сначала члены с большей степенью, в конце — свободное число.",
+      "exprBefore": "7 − 3x",
+      "exprAfter": "−3x + 7",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 7,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "x"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "x"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 7,
+                "den": 1
+              }
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "animation": "standard_sort",
+      "id": "ex-2-step-3",
+      "narration": "Наводим порядок: ставим члены многочлена по убыванию степеней. Итоговая запись: минус три икс плюс семь.",
+      "durationSec": 8.32
+    },
+    {
+      "id": "ex-2-final",
+      "type": "final",
+      "title": "Ответ (пример 2)",
+      "ruleName": "Итог примера 2",
+      "ruleShort": "Переходим к следующему уровню сложности.",
+      "exprBefore": "5 − (3x − 2)",
+      "exprAfter": "−3x + 7",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "x"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "number",
+                      "value": {
+                        "num": 2,
+                        "den": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 3,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "x"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 7,
+                "den": 1
+              }
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "narration": "Ответ в примере номер два: минус три икс плюс семь.",
+      "animation": "final_box",
+      "durationSec": 5.62
+    },
+    {
+      "id": "ex-3-intro",
+      "type": "rule",
+      "title": "Пример 3: Умножение на скобку",
+      "ruleName": "Пример 3 из 4",
+      "ruleShort": "Умножаем множитель на каждое слагаемое в скобках по очереди, внимательно следя за знаками.",
+      "exprBefore": "−6(2t − 3) + 5(t + 7)",
+      "exprAfter": "−6(2t − 3) + 5(t + 7)",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 6,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "mul",
+                          "factors": [
+                            {
+                              "kind": "number",
+                              "value": {
+                                "num": 2,
+                                "den": 1
+                              }
+                            },
+                            {
+                              "kind": "var",
+                              "name": "t"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "sign": -1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 5,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "var",
+                          "name": "t"
+                        }
+                      },
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 7,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 6,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "mul",
+                          "factors": [
+                            {
+                              "kind": "number",
+                              "value": {
+                                "num": 2,
+                                "den": 1
+                              }
+                            },
+                            {
+                              "kind": "var",
+                              "name": "t"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "sign": -1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 5,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "var",
+                          "name": "t"
+                        }
+                      },
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 7,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "narration": "Пример номер три. Разбираем выражение: минус шесть умножить на скобка, два тэ минус три, закрывающая скобка плюс пять умножить на скобка, тэ плюс семь, закрывающая скобка. Главный приём здесь — умножение на скобку.",
+      "animation": "rule_card",
+      "durationSec": 16.43
+    },
+    {
+      "type": "distribute",
+      "title": "Пример 3: Умножаем на скобку (со знаком минус)",
+      "ruleName": "Умножение с отрицательным множителем",
+      "ruleShort": "Умножаем отрицательный множитель на каждое слагаемое: (−)·(+) = −, (−)·(−) = +.",
+      "exprBefore": "−6(2t − 3) + 5(t + 7)",
+      "exprAfter": "−12t + 18 + 5(t + 7)",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 6,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "mul",
+                          "factors": [
+                            {
+                              "kind": "number",
+                              "value": {
+                                "num": 2,
+                                "den": 1
+                              }
+                            },
+                            {
+                              "kind": "var",
+                              "name": "t"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "sign": -1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 5,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "var",
+                          "name": "t"
+                        }
+                      },
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 7,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 12,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "t"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 18,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 5,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "var",
+                          "name": "t"
+                        }
+                      },
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 7,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "kind": "distribute_arc",
+          "factorLabel": "−6",
+          "factorSign": "−",
+          "targetTermLabel": "2t",
+          "targetSign": "+",
+          "resultSign": "−",
+          "resultTerm": "−12t"
+        },
+        {
+          "kind": "distribute_arc",
+          "factorLabel": "−6",
+          "factorSign": "−",
+          "targetTermLabel": "3",
+          "targetSign": "−",
+          "resultSign": "+",
+          "resultTerm": "18"
+        }
+      ],
+      "animation": "distribute_arcs",
+      "zoomTarget": true,
+      "id": "ex-3-step-1",
+      "narration": "Раскрываем скобки умножением: каждый член в скобках умножаем на общий множитель. Минус шесть умножить на два тэ — это минус двенадцать тэ. Минус шесть умножить на минус три — это восемнадцать. В итоге получаем: минус двенадцать тэ плюс восемнадцать плюс пять умножить на скобка, тэ плюс семь, закрывающая скобка.",
+      "durationSec": 24.42
+    },
+    {
+      "type": "distribute",
+      "title": "Пример 3: Умножаем на скобку",
+      "ruleName": "Распределительное свойство",
+      "ruleShort": "Умножаем множитель на каждое слагаемое в скобках.",
+      "exprBefore": "−12t + 18 + 5(t + 7)",
+      "exprAfter": "−12t + 18 + 5t + 35",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 12,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "t"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 18,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 5,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "var",
+                          "name": "t"
+                        }
+                      },
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 7,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 12,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "t"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 18,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 5,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "t"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 35,
+                "den": 1
+              }
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "kind": "distribute_arc",
+          "factorLabel": "5",
+          "factorSign": "+",
+          "targetTermLabel": "t",
+          "targetSign": "+",
+          "resultSign": "+",
+          "resultTerm": "5t"
+        },
+        {
+          "kind": "distribute_arc",
+          "factorLabel": "5",
+          "factorSign": "+",
+          "targetTermLabel": "7",
+          "targetSign": "+",
+          "resultSign": "+",
+          "resultTerm": "35"
+        }
+      ],
+      "animation": "distribute_arcs",
+      "zoomTarget": true,
+      "id": "ex-3-step-2",
+      "narration": "Теперь умножаем множитель на каждое слагаемое внутри скобок по очереди. Не забывай про правило знаков! Пять умножить на тэ — это пять тэ. Пять умножить на семь — это тридцать пять. В итоге получаем: минус двенадцать тэ плюс восемнадцать плюс пять тэ плюс тридцать пять.",
+      "durationSec": 22.57
+    },
+    {
+      "type": "collect_like",
+      "title": "Пример 3: Приводим подобные слагаемые",
+      "ruleName": "Подобные слагаемые",
+      "ruleShort": "Одинаковая буквенная часть и степени — складываем коэффициенты. Разные степени не складываются!",
+      "exprBefore": "−12t + 18 + 5t + 35",
+      "exprAfter": "−7t + 53",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 12,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "t"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 18,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 5,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "t"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 35,
+                "den": 1
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 7,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "t"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 53,
+                "den": 1
+              }
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "kind": "like_group",
+          "groupKey": "t",
+          "varPartLabel": "t",
+          "colorIndex": 0,
+          "shape": "underline",
+          "terms": [
+            "−12t",
+            "5t"
+          ],
+          "coeffExpression": "−12 + 5 = −7",
+          "resultTerm": "−7t"
+        },
+        {
+          "kind": "like_group",
+          "groupKey": "const",
+          "varPartLabel": "числа",
+          "colorIndex": 1,
+          "shape": "double",
+          "terms": [
+            "18",
+            "35"
+          ],
+          "coeffExpression": "18 + 35 = 53",
+          "resultTerm": "53"
+        }
+      ],
+      "animation": "like_terms_slide",
+      "id": "ex-3-step-3",
+      "narration": "Теперь приводим подобные слагаемые: объединяем группы с одинаковыми буквами и считаем коэффициенты. Слагаемые с тэ: минус двенадцать плюс пять равно минус семь, получаем минус семь тэ. Складываем числа: восемнадцать плюс тридцать пять равно пятьдесят три. Остаётся: минус семь тэ плюс пятьдесят три.",
+      "durationSec": 21.18
+    },
+    {
+      "id": "ex-3-final",
+      "type": "final",
+      "title": "Ответ (пример 3)",
+      "ruleName": "Итог примера 3",
+      "ruleShort": "Переходим к следующему уровню сложности.",
+      "exprBefore": "−6(2t − 3) + 5(t + 7)",
+      "exprAfter": "−7t + 53",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 6,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "mul",
+                          "factors": [
+                            {
+                              "kind": "number",
+                              "value": {
+                                "num": 2,
+                                "den": 1
+                              }
+                            },
+                            {
+                              "kind": "var",
+                              "name": "t"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "sign": -1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 5,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "group",
+                  "inner": {
+                    "kind": "add",
+                    "terms": [
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "var",
+                          "name": "t"
+                        }
+                      },
+                      {
+                        "sign": 1,
+                        "expr": {
+                          "kind": "number",
+                          "value": {
+                            "num": 7,
+                            "den": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 7,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "t"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 53,
+                "den": 1
+              }
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "narration": "Ответ в примере номер три: минус семь тэ плюс пятьдесят три.",
+      "animation": "final_box",
+      "durationSec": 6.08
+    },
+    {
+      "id": "ex-4-intro",
+      "type": "rule",
+      "title": "Пример 4: Умножение на скобку",
+      "ruleName": "Пример 4 из 4",
+      "ruleShort": "Умножаем множитель на каждое слагаемое в скобках по очереди, внимательно следя за знаками.",
+      "exprBefore": "−5a(2a² − 3ab)",
+      "exprAfter": "−5a(2a² − 3ab)",
+      "exprBeforeAst": {
+        "kind": "neg",
+        "expr": {
+          "kind": "mul",
+          "factors": [
+            {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            },
+            {
+              "kind": "var",
+              "name": "a"
+            },
+            {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 2,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "pow",
+                          "base": {
+                            "kind": "var",
+                            "name": "a"
+                          },
+                          "exp": 2
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "a"
+                        },
+                        {
+                          "kind": "var",
+                          "name": "b"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "exprAfterAst": {
+        "kind": "neg",
+        "expr": {
+          "kind": "mul",
+          "factors": [
+            {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            },
+            {
+              "kind": "var",
+              "name": "a"
+            },
+            {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 2,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "pow",
+                          "base": {
+                            "kind": "var",
+                            "name": "a"
+                          },
+                          "exp": 2
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "a"
+                        },
+                        {
+                          "kind": "var",
+                          "name": "b"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "actions": [],
+      "narration": "Пример номер четыре. Разбираем выражение: минус пять а умножить на скобка, два а в квадрате минус три а бэ, закрывающая скобка. Главный приём здесь — умножение на скобку.",
+      "animation": "rule_card",
+      "durationSec": 14.12
+    },
+    {
+      "type": "distribute",
+      "title": "Пример 4: Умножаем на скобку (отрицательный множитель)",
+      "ruleName": "Умножение с минусом",
+      "ruleShort": "Отрицательный множитель умножается на каждое слагаемое: (−)·(+) = −, (−)·(−) = +.",
+      "exprBefore": "−5a(2a² − 3ab)",
+      "exprAfter": "−10a³ + 15a²b",
+      "exprBeforeAst": {
+        "kind": "neg",
+        "expr": {
+          "kind": "mul",
+          "factors": [
+            {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            },
+            {
+              "kind": "var",
+              "name": "a"
+            },
+            {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 2,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "pow",
+                          "base": {
+                            "kind": "var",
+                            "name": "a"
+                          },
+                          "exp": 2
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "a"
+                        },
+                        {
+                          "kind": "var",
+                          "name": "b"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 10,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "pow",
+                  "base": {
+                    "kind": "var",
+                    "name": "a"
+                  },
+                  "exp": 3
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 15,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "pow",
+                  "base": {
+                    "kind": "var",
+                    "name": "a"
+                  },
+                  "exp": 2
+                },
+                {
+                  "kind": "var",
+                  "name": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "kind": "distribute_arc",
+          "factorLabel": "−5a",
+          "factorSign": "−",
+          "targetTermLabel": "2a²",
+          "targetSign": "+",
+          "resultSign": "−",
+          "resultTerm": "−10a³"
+        },
+        {
+          "kind": "distribute_arc",
+          "factorLabel": "−5a",
+          "factorSign": "−",
+          "targetTermLabel": "3ab",
+          "targetSign": "−",
+          "resultSign": "+",
+          "resultTerm": "15a²b"
+        }
+      ],
+      "animation": "distribute_arcs",
+      "zoomTarget": true,
+      "id": "ex-4-step-1",
+      "narration": "Теперь умножаем множитель на каждое слагаемое внутри скобок по очереди. Не забывай про правило знаков! Минус пять а умножить на два а в квадрате — это минус десять а в кубе. Минус пять а умножить на минус три а бэ — это пятнадцать а в квадрате бэ. В итоге получаем: минус десять а в кубе плюс пятнадцать а в квадрате бэ.",
+      "durationSec": 29.95
+    },
+    {
+      "id": "ex-4-final",
+      "type": "final",
+      "title": "Ответ (пример 4)",
+      "ruleName": "Итог примера 4",
+      "ruleShort": "Переходим к следующему уровню сложности.",
+      "exprBefore": "−5a(2a² − 3ab)",
+      "exprAfter": "−10a³ + 15a²b",
+      "exprBeforeAst": {
+        "kind": "neg",
+        "expr": {
+          "kind": "mul",
+          "factors": [
+            {
+              "kind": "number",
+              "value": {
+                "num": 5,
+                "den": 1
+              }
+            },
+            {
+              "kind": "var",
+              "name": "a"
+            },
+            {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 2,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "pow",
+                          "base": {
+                            "kind": "var",
+                            "name": "a"
+                          },
+                          "exp": 2
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 3,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "a"
+                        },
+                        {
+                          "kind": "var",
+                          "name": "b"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 10,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "pow",
+                  "base": {
+                    "kind": "var",
+                    "name": "a"
+                  },
+                  "exp": 3
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 15,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "pow",
+                  "base": {
+                    "kind": "var",
+                    "name": "a"
+                  },
+                  "exp": 2
+                },
+                {
+                  "kind": "var",
+                  "name": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "narration": "Ответ в примере номер четыре: минус десять а в кубе плюс пятнадцать а в квадрате бэ.",
+      "animation": "final_box",
+      "durationSec": 8.38
+    },
+    {
+      "id": "topic-summary",
+      "type": "summary",
+      "title": "Шпаргалка по теме",
+      "ruleName": "Главные правила 7 класса",
+      "ruleShort": "Запомни эти 4 правила — и ошибок со знаками не будет.",
+      "exprBefore": "",
+      "exprAfter": "",
+      "extraLines": [
+        "1. +(a − b) = a − b — знаки не меняются",
+        "2. −(a − b) = −a + b — меняются ВСЕ знаки внутри",
+        "3. −k(a − b) = −ka + kb — умножаем каждый член; (−)·(−) = +",
+        "4. Подобные: одинаковые буквы и степени (3x + 4x = 7x, но x + x² не складывается)"
+      ],
+      "actions": [],
+      "narration": "Подведём итог и соберём шпаргалку. Первое: плюс перед скобкой — знаки сохраняются. Второе: минус перед скобкой — меняем все знаки внутри. Третье: при умножении на скобку умножаем на каждое слагаемое и помним, что минус на минус даёт плюс. Четвёртое: складываем только подобные слагаемые с одинаковой буквенной частью.",
+      "animation": "summary_sheet",
+      "durationSec": 23.19
+    },
+    {
+      "id": "topic-quiz",
+      "type": "quiz_pause",
+      "title": "Попробуй сам (пауза 5 с)",
+      "ruleName": "Мини-викторина",
+      "ruleShort": "Успей упростить за 5 секунд, потом сверим ответ!",
+      "exprBefore": "7 − (2x − 5)",
+      "exprAfter": "−2x + 12",
+      "exprBeforeAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 7,
+                "den": 1
+              }
+            }
+          },
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "group",
+              "inner": {
+                "kind": "add",
+                "terms": [
+                  {
+                    "sign": 1,
+                    "expr": {
+                      "kind": "mul",
+                      "factors": [
+                        {
+                          "kind": "number",
+                          "value": {
+                            "num": 2,
+                            "den": 1
+                          }
+                        },
+                        {
+                          "kind": "var",
+                          "name": "x"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "sign": -1,
+                    "expr": {
+                      "kind": "number",
+                      "value": {
+                        "num": 5,
+                        "den": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "exprAfterAst": {
+        "kind": "add",
+        "terms": [
+          {
+            "sign": -1,
+            "expr": {
+              "kind": "mul",
+              "factors": [
+                {
+                  "kind": "number",
+                  "value": {
+                    "num": 2,
+                    "den": 1
+                  }
+                },
+                {
+                  "kind": "var",
+                  "name": "x"
+                }
+              ]
+            }
+          },
+          {
+            "sign": 1,
+            "expr": {
+              "kind": "number",
+              "value": {
+                "num": 12,
+                "den": 1
+              }
+            }
+          }
+        ]
+      },
+      "actions": [],
+      "narration": "Мини-викторина! Попробуй сам упростить выражение: семь минус, скобка, два икс минус пять, закрывающая скобка. Даю пять секунд на размышление... ... Проверяем ответ: минус два икс плюс двенадцать!",
+      "animation": "quiz_timer",
+      "quizCountdownSec": 5,
+      "durationSec": 17
+    },
+    {
+      "id": "topic-outro",
+      "type": "outro",
+      "title": "Финальный титр",
+      "ruleName": "Тема пройдена!",
+      "ruleShort": "Подпишись и реши ещё пару примеров в тренажёре!",
+      "exprBefore": "",
+      "exprAfter": "",
+      "actions": [],
+      "narration": "Молодец! Вся тема разобрана. До встречи на следующем уроке!",
+      "animation": "outro_card",
+      "durationSec": 3.5
+    }
+  ],
+  "style": {
+    "preset": "chalkboard",
+    "darkMode": true,
+    "aspectRatio": "16:9",
+    "enableZoom": true,
+    "watermarkText": "Алгебра 7 класс",
+    "introSubtitle": "Учебник «Народная асвета» · Пошаговый разбор",
+    "outroText": "Подпишись и реши ещё пару примеров в тренажёре!",
+    "showSubtitles": true,
+    "showHistoryRibbon": true,
+    "showSubstitutionCheck": true,
+    "accentColor": "#38bdf8"
+  },
+  "exportSettings": {
+    "format": "mp4",
+    "resolution": "1080p",
+    "fps": 30,
+    "videoBitrateMbps": 8,
+    "subtitleMode": "both",
+    "speechWpm": 130,
+    "includeLabelsInTxt": true,
+    "narrationVariant": 0
+  },
+  "audio": {
+    "mode": "single",
+    "stepFiles": {},
+    "markers": [
+      {
+        "stepId": "topic-intro",
+        "timeSec": 0
+      },
+      {
+        "stepId": "ex-1-intro",
+        "timeSec": 10.4
+      },
+      {
+        "stepId": "ex-1-step-1",
+        "timeSec": 22.68
+      },
+      {
+        "stepId": "ex-1-step-2",
+        "timeSec": 34.23
+      },
+      {
+        "stepId": "ex-1-step-3",
+        "timeSec": 43.75
+      },
+      {
+        "stepId": "ex-1-final",
+        "timeSec": 59.95
+      },
+      {
+        "stepId": "ex-2-intro",
+        "timeSec": 63.55
+      },
+      {
+        "stepId": "ex-2-step-1",
+        "timeSec": 74.03
+      },
+      {
+        "stepId": "ex-2-step-2",
+        "timeSec": 94.35
+      },
+      {
+        "stepId": "ex-2-step-3",
+        "timeSec": 106.4
+      },
+      {
+        "stepId": "ex-2-final",
+        "timeSec": 114.8
+      },
+      {
+        "stepId": "ex-3-intro",
+        "timeSec": 119.04
+      },
+      {
+        "stepId": "ex-3-step-1",
+        "timeSec": 136
+      },
+      {
+        "stepId": "ex-3-step-2",
+        "timeSec": 179.86
+      },
+      {
+        "stepId": "ex-3-step-3",
+        "timeSec": 198.5
+      },
+      {
+        "stepId": "ex-3-final",
+        "timeSec": 219.79
+      },
+      {
+        "stepId": "ex-4-intro",
+        "timeSec": 224.34
+      },
+      {
+        "stepId": "ex-4-step-1",
+        "timeSec": 237.75
+      },
+      {
+        "stepId": "ex-4-final",
+        "timeSec": 262.04
+      },
+      {
+        "stepId": "topic-summary",
+        "timeSec": 268.65
+      },
+      {
+        "stepId": "topic-quiz",
+        "timeSec": 292.58
+      },
+      {
+        "stepId": "topic-outro",
+        "timeSec": 307.29
+      }
+    ],
+    "offsetSec": 0,
+    "bgmVolume": 0.2,
+    "bgmDuckVolume": 0.06,
+    "singleFileName": "Generated_Audio_December_06__2026_-_11_52AM_6834b124.wav",
+    "singleDurationSec": 311.83
+  },
+  "customSpokenDict": {},
+  "createdAt": "2026-12-06T08:58:34.736Z",
+  "updatedAt": "2026-12-06T08:58:34.736Z",
+  "_meta": {
+    "schemaVersion": "1.0",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "totalFrames": 9355,
+    "durationSec": 311.83
+  }
+}

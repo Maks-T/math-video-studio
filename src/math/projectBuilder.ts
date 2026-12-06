@@ -714,14 +714,14 @@ export function runPreExportChecklist(project: VideoProject, timeline: Timeline)
   });
 
   // 4. Step duration sanity check
-  const tooLong = timeline.entries.filter((e) => e.durationSec > 30);
+  const tooLong = timeline.entries.filter((e) => e.durationSec > 50);
   items.push({
     id: 'step-duration',
     severity: tooLong.length > 0 ? 'warn' : 'ok',
     label: 'Ровная длительность шагов',
     detail:
       tooLong.length > 0
-        ? `Слишком длинный шаг (>30 с): ${tooLong.map((e) => `${e.title} (${e.durationSec.toFixed(1)} с)`).join(', ')}`
+        ? `Слишком длинный шаг (>50 с): ${tooLong.map((e) => `${e.title} (${e.durationSec.toFixed(1)} с)`).join(', ')}`
         : `Общая длительность ${timeline.totalDurationSec.toFixed(1)} с (${timeline.totalFrames} кадров)`,
   });
 

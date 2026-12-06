@@ -91,7 +91,21 @@ export async function exportCloudProjectBundle(params: {
     steps: [],
   };
 
-  const singleAsset = rawAudioBlobs.get('__single__');
+  let singleAsset = rawAudioBlobs.get('__single__');
+  if (!singleAsset && project.audio.mode === 'single' && project.audio.singleAudioUrl) {
+    try {
+      const resp = await fetch(project.audio.singleAudioUrl);
+      if (resp.ok) {
+        const blob = await resp.blob();
+        singleAsset = {
+          fileName: project.audio.singleFileName || 'narration.wav',
+          blob,
+        };
+      }
+    } catch {
+      // Ignore fetch failure and fall back to audio-less bundle
+    }
+  }
   if (singleAsset && project.audio.mode === 'single') {
     const safeName = `narration_${singleAsset.fileName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
     audioFolder.file(safeName, singleAsset.blob);

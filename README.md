@@ -88,23 +88,36 @@ const diffOfSquaresRule: RuleDefinition = {
 
 ## 4. Облачный рендер в Kaggle Notebook
 
-### Шаг 1. Подготовка Dataset
-1. Локально выполните `npm run build:render` — появится статическая папка `render-dist/` (все шрифты Manrope и JetBrains Mono вшиты локально, внешних CDN-запросов нет).
-2. В интерфейсе приложения нажмите **«Экспорт для облака»** — скачается `project-bundle-<тема>.zip` с `project.json`, папкой `audio/`, `audio-map.json`, `subtitles.srt`, `narration.txt`, `chapters.txt`, `batch.json`.
-3. На [kaggle.com](https://www.kaggle.com/datasets) создайте новый приватный Dataset и загрузите туда папку `render-dist/` и архив (или распакованную папку) `project-bundle/`.
+### Быстрый запуск в 1 ячейку (клон из GitHub `Maks-T/math-video-studio`, ветка `main`)
 
-### Шаг 2. Настройка ноутбука Kaggle
+Включите **Internet On** (и при желании **GPU T4 x2 / P100**) в настройках ноутбука Kaggle, вставьте этот код в одну ячейку и нажмите **Run**:
+
+```python
+import os, subprocess, sys
+from pathlib import Path
+
+REPO_URL = "https://github.com/Maks-T/math-video-studio.git"
+BRANCH = "main"
+REPO_DIR = Path("/kaggle/working/math-video-studio")
+
+if REPO_DIR.exists():
+    subprocess.check_call(["git", "-C", str(REPO_DIR), "fetch", "origin", BRANCH])
+    subprocess.check_call(["git", "-C", str(REPO_DIR), "checkout", BRANCH])
+    subprocess.check_call(["git", "-C", str(REPO_DIR), "reset", "--hard", f"origin/{BRANCH}"])
+else:
+    subprocess.check_call(["git", "clone", "--depth", "1", "--branch", BRANCH, REPO_URL, str(REPO_DIR)])
+
+os.chdir(REPO_DIR)
+subprocess.check_call([sys.executable, str(REPO_DIR / "kaggle" / "run_kaggle.py")])
+```
+
+Скрипт сам склонирует `Maks-T/math-video-studio` (`main`), проверит зависимости, возьмёт ваш `project-bundle` из `/kaggle/input/*` (или встроенный проект с WAV-озвучкой из репозитория), отрендерит 1080p MP4 со звуком и соберёт `/kaggle/working/result.zip`.
+
+### Пошаговый ноутбук (`kaggle/algebra_video_render.ipynb`)
 1. Загрузите `kaggle/algebra_video_render.ipynb` в Kaggle Notebooks.
-2. В правой панели **Notebook options**:
-   - **Accelerator:** выберите `GPU T4 x2` или `GPU P100` (скрипт также работает на CPU без GPU, автоматически переключаясь на `libx264`).
-   - **Internet:** включите **On** (нужно для установки `playwright` и Chromium в Ячейке 1).
-   - **Add Input:** подключите созданный Dataset.
-
-### Шаг 3. Порядок запуска и скачивание результата
-- Запустите последовательно **Ячейки 0 → 9**.
-- Ячейка 4 покажет тестовый кадр и точный прогноз времени рендера; Ячейка 5 выполнит многопроцессный рендер с возобновлением (если сессия прервётся, повторный запуск пропустит готовые `seg_XXXX.mp4`).
-- Ячейка 7 проверит длительность, синхронизацию звука (≤ 0.1 с), отсутствие чёрных/зависших кадров и выведет сетку контрольных кадров.
-- После Ячейки 9 откройте вкладку **Output** справа и скачайте `result.zip` (внутри: `.mp4`, `.srt`, `.txt`, `chapters.txt`, `report.json`).
+2. В правой панели **Notebook options** включите **Internet On** и выберите **Accelerator** (`GPU T4 x2` / `P100` или CPU).
+3. При необходимости подключите свой Dataset с `project-bundle.zip` (из кнопки **«Экспорт для облака»**).
+4. Запустите **Ячейки 0А → 9** по порядку и скачайте `/kaggle/working/result.zip` на вкладке **Output**.
 
 ### Решение типовых проблем в Kaggle
 - **«Интернет выключен» в Ячейке 1:** включите *Internet On* в правой панели *Session options* и перезапустите Ячейки 0 и 1.

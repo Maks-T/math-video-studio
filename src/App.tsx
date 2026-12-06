@@ -17,6 +17,14 @@ import type { CloudAudioAsset } from './export/bundleExporter';
 import { RenderModeApp } from './render/RenderModeApp';
 import { TopBar } from './components/TopBar';
 import type { StudioTab } from './components/TopBar';
+import {
+  applyBundledAudioToProject,
+  BUNDLED_AUDIO_URL,
+  BUNDLED_EXPRESSIONS,
+  BUNDLED_TOPIC_TITLE,
+  loadBundledAudioAssets,
+  matchesBundledFullTopic,
+} from './audio/bundledAudio';
 import { StudioPreview } from './components/StudioPreview';
 import { ScenarioEditor } from './components/ScenarioEditor';
 import { NarrationAudioPanel } from './components/NarrationAudioPanel';
@@ -76,16 +84,19 @@ function StudioApp() {
   const [activeTab, setActiveTab] = useState<StudioTab>('scenario');
   const [uiDarkMode, setUiDarkMode] = useState(false);
   const [project, setProject] = useState<VideoProject>(() =>
-    buildProjectFromTemplate({
-      topicTitle: 'Минус перед скобкой',
-      template: 'single',
-      expressions: ['5 - (3x - 2)'],
-    })
+    applyBundledAudioToProject(
+      buildProjectFromTemplate({
+        id: 'full-topic-brackets',
+        topicTitle: BUNDLED_TOPIC_TITLE,
+        template: 'full_topic',
+        expressions: BUNDLED_EXPRESSIONS,
+      })
+    )
   );
   const [currentTimeSec, setCurrentTimeSec] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
-  const [selectedStepIndex, setSelectedStepIndex] = useState(2); // focus on minus-before-bracket step by default
+  const [selectedStepIndex, setSelectedStepIndex] = useState(7); // focus on minus-before-bracket step by default
   const [waveformPeaks, setWaveformPeaks] = useState<number[]>([]);
   const [batchItems, setBatchItems] = useState<BatchItem[]>(INITIAL_BATCH);
   const [cloudBusy, setCloudBusy] = useState(false);
@@ -93,6 +104,9 @@ function StudioApp() {
   const decodedAudioMapRef = useRef<Map<string, AudioBuffer>>(new Map());
   const rawAudioBlobsRef = useRef<Map<string, CloudAudioAsset>>(new Map());
   const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const audioSrcKeyRef = useRef<string | null>(null);
+  const currentTimeRef = useRef(0);
+  currentTimeRef.current = currentTimeSec;
 
   const timeline = useMemo(() => computeTimeline(project), [project]);
   const fileBaseName = useMemo(
@@ -107,6 +121,41 @@ function StudioApp() {
     else root.classList.remove('dark');
   }, [uiDarkMode]);
 
+  // Preload & decode the embedded WAV voiceover so waveform, preview, local export, and Kaggle bundle work immediately
+  useEffect(() => {
+    let cancelled = false;
+    loadBundledAudioAssets()
+      .then((loaded) => {
+        if (cancelled) return;
+        rawAudioBlobsRef.current.set('__single__', {
+          fileName: loaded.fileName,
+          blob: loaded.blob,
+        });
+        if (loaded.buffer) {
+          decodedAudioMapRef.current.set('__single__', loaded.buffer);
+        }
+        if (loaded.peaks.length > 0) {
+          setWaveformPeaks(loaded.peaks);
+        }
+        setProject((prev) => {
+          if (prev.audio.singleAudioUrl !== BUNDLED_AUDIO_URL) return prev;
+          return {
+            ...prev,
+            audio: {
+              ...prev.audio,
+              singleDurationSec: loaded.durationSec,
+            },
+          };
+        });
+      })
+      .catch(() => {
+        // Keep metadata markers even if audio decoding is blocked in a restricted environment
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Set initial preview playhead on the key step ("Минус перед скобкой") for instant visual clarity
   useEffect(() => {
     const minusIdx = project.steps.findIndex((s) => s.type === 'expand_minus');
@@ -119,6 +168,13 @@ function StudioApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Keep HTMLAudioElement mute state synced immediately without restarting playback
+  useEffect(() => {
+    if (audioElRef.current) {
+      audioElRef.current.muted = muted;
+    }
+  }, [muted]);
+
   // Playback loop (preview only; export and ?render=1 never use rAF)
   useEffect(() => {
     if (!isPlaying) {
@@ -126,17 +182,25 @@ function StudioApp() {
       return;
     }
 
-    // Sync single-track audio element if uploaded
-    if (project.audio.mode === 'single' && project.audio.singleAudioUrl && !muted) {
-      if (!audioElRef.current || audioElRef.current.src !== project.audio.singleAudioUrl) {
+    const offsetSec = project.audio.offsetSec || 0;
+    const hasSingleAudio = project.audio.mode === 'single' && Boolean(project.audio.singleAudioUrl);
+    let audioEl: HTMLAudioElement | null = null;
+
+    if (hasSingleAudio && project.audio.singleAudioUrl) {
+      if (!audioElRef.current || audioSrcKeyRef.current !== project.audio.singleAudioUrl) {
+        audioElRef.current?.pause();
         audioElRef.current = new Audio(project.audio.singleAudioUrl);
+        audioElRef.current.preload = 'auto';
+        audioSrcKeyRef.current = project.audio.singleAudioUrl;
       }
-      const targetAudioTime = Math.max(0, currentTimeSec - (project.audio.offsetSec || 0));
-      audioElRef.current.currentTime = Math.min(
+      audioEl = audioElRef.current;
+      audioEl.muted = muted;
+      const targetAudioTime = Math.max(0, currentTimeRef.current - offsetSec);
+      audioEl.currentTime = Math.min(
         targetAudioTime,
         project.audio.singleDurationSec ?? timeline.totalDurationSec
       );
-      audioElRef.current.play().catch(() => {});
+      audioEl.play().catch(() => {});
     }
 
     let rafId = 0;
@@ -145,14 +209,25 @@ function StudioApp() {
     const tick = (now: number) => {
       const dt = (now - lastTs) / 1000;
       lastTs = now;
-      setCurrentTimeSec((prev) => {
-        const next = prev + dt;
-        if (next >= timeline.totalDurationSec) {
+
+      if (audioEl && !audioEl.paused && !audioEl.ended) {
+        const syncedTime = audioEl.currentTime + offsetSec;
+        if (syncedTime >= timeline.totalDurationSec) {
+          setCurrentTimeSec(timeline.totalDurationSec);
           setIsPlaying(false);
-          return timeline.totalDurationSec;
+          return;
         }
-        return next;
-      });
+        setCurrentTimeSec(syncedTime);
+      } else {
+        setCurrentTimeSec((prev) => {
+          const next = prev + dt;
+          if (next >= timeline.totalDurationSec) {
+            setIsPlaying(false);
+            return timeline.totalDurationSec;
+          }
+          return next;
+        });
+      }
       rafId = requestAnimationFrame(tick);
     };
 
@@ -161,7 +236,38 @@ function StudioApp() {
       cancelAnimationFrame(rafId);
       audioElRef.current?.pause();
     };
-  }, [isPlaying, timeline.totalDurationSec, project.audio.mode, project.audio.singleAudioUrl, project.audio.offsetSec, project.audio.singleDurationSec, muted]);
+  }, [isPlaying, timeline.totalDurationSec, project.audio.mode, project.audio.singleAudioUrl, project.audio.offsetSec, project.audio.singleDurationSec]);
+
+  const handleLoadBundledAudio = useCallback(async () => {
+    setIsPlaying(false);
+    const loaded = await loadBundledAudioAssets();
+    rawAudioBlobsRef.current.set('__single__', {
+      fileName: loaded.fileName,
+      blob: loaded.blob,
+    });
+    if (loaded.buffer) {
+      decodedAudioMapRef.current.set('__single__', loaded.buffer);
+    }
+    if (loaded.peaks.length > 0) {
+      setWaveformPeaks(loaded.peaks);
+    }
+    setProject((prev) => {
+      const base = matchesBundledFullTopic(prev)
+        ? prev
+        : buildProjectFromTemplate({
+            id: 'full-topic-brackets',
+            topicTitle: BUNDLED_TOPIC_TITLE,
+            template: 'full_topic',
+            expressions: BUNDLED_EXPRESSIONS,
+            style: { ...prev.style, aspectRatio: '16:9' },
+            exportSettings: prev.exportSettings,
+            customSpokenDict: prev.customSpokenDict,
+          });
+      return applyBundledAudioToProject(base, loaded.durationSec);
+    });
+    setCurrentTimeSec(0);
+    setSelectedStepIndex(0);
+  }, []);
 
   const handleRebuildProject = useCallback(
     (params: {
@@ -171,7 +277,7 @@ function StudioApp() {
       userWrongAnswer?: string;
     }) => {
       setIsPlaying(false);
-      const next = buildProjectFromTemplate({
+      let next = buildProjectFromTemplate({
         topicTitle: params.topicTitle,
         template: params.template,
         expressions: params.expressions,
@@ -183,6 +289,9 @@ function StudioApp() {
         exportSettings: project.exportSettings,
         customSpokenDict: project.customSpokenDict,
       });
+      if (matchesBundledFullTopic(next)) {
+        next = applyBundledAudioToProject(next);
+      }
       const nextTl = computeTimeline(next);
       setProject(next);
       const keyIdx = next.steps.findIndex(
@@ -357,6 +466,7 @@ function StudioApp() {
                   onUpdateProject={setProject}
                   onUpdateExportSettings={handleUpdateExportSettings}
                   onRegenerateNarrationVariant={handleRegenerateNarrationVariant}
+                  onLoadBundledAudio={handleLoadBundledAudio}
                 />
               )}
 

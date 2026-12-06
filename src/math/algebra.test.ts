@@ -5,6 +5,13 @@ import { generateAlgebraSteps } from './stepGenerator';
 import { spokenMath } from './spokenMath';
 import { diagnoseUserMistake, generateTypicalMistake, getMistakeCatalog } from './mistakes';
 import { buildProjectFromTemplate, computeTimeline, getSceneAtTime } from './projectBuilder';
+import {
+  applyBundledAudioToProject,
+  BUNDLED_AUDIO_DURATION_SEC,
+  BUNDLED_EXPRESSIONS,
+  BUNDLED_FULL_TOPIC_MARKERS,
+  BUNDLED_TOPIC_TITLE,
+} from '../audio/bundledAudio';
 
 describe('Алгебраическое ядро (7 класс, «Народная асвета»)', () => {
   const requiredCases: Array<[string, string]> = [
@@ -212,3 +219,31 @@ describe('Таймлайн, шаблоны и детерминированнос
     }
   });
 });
+
+describe('Встроенная озвучка шаблона B («Тема целиком»)', () => {
+  it('точно сопоставляет все 22 шага с маркерами WAV-дорожки (311.83 с)', () => {
+    const base = buildProjectFromTemplate({
+      topicTitle: BUNDLED_TOPIC_TITLE,
+      template: 'full_topic',
+      expressions: BUNDLED_EXPRESSIONS,
+    });
+    expect(base.steps.length).toBe(BUNDLED_FULL_TOPIC_MARKERS.length);
+
+    const synced = applyBundledAudioToProject(base);
+    expect(synced.audio.mode).toBe('single');
+    expect(synced.audio.singleDurationSec).toBe(BUNDLED_AUDIO_DURATION_SEC);
+
+    const tl = computeTimeline(synced);
+    expect(Math.abs(tl.totalDurationSec - BUNDLED_AUDIO_DURATION_SEC)).toBeLessThan(0.05);
+
+    // Spot-check key sections against real audio timestamps
+    expect(getSceneAtTime(synced, tl, 5).scene.step.id).toBe('topic-intro');
+    expect(getSceneAtTime(synced, tl, 80).scene.step.id).toBe('ex-2-step-1');
+    expect(getSceneAtTime(synced, tl, 185).scene.step.id).toBe('ex-3-step-2');
+    expect(getSceneAtTime(synced, tl, 245).scene.step.id).toBe('ex-4-step-1');
+    expect(getSceneAtTime(synced, tl, 275).scene.step.id).toBe('topic-summary');
+    expect(getSceneAtTime(synced, tl, 298).scene.step.id).toBe('topic-quiz');
+    expect(getSceneAtTime(synced, tl, 309).scene.step.id).toBe('topic-outro');
+  });
+});
+

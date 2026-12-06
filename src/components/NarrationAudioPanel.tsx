@@ -38,6 +38,7 @@ interface NarrationAudioPanelProps {
   onUpdateProject: (updater: (prev: VideoProject) => VideoProject) => void;
   onUpdateExportSettings: (patch: Partial<ExportSettings>) => void;
   onRegenerateNarrationVariant: (variant: number, customDict: Record<string, string>) => void;
+  onLoadBundledAudio: () => Promise<void>;
 }
 
 export function NarrationAudioPanel({
@@ -51,6 +52,7 @@ export function NarrationAudioPanel({
   onUpdateProject,
   onUpdateExportSettings,
   onRegenerateNarrationVariant,
+  onLoadBundledAudio,
 }: NarrationAudioPanelProps) {
   const [formatView, setFormatView] = useState<'txt' | 'srt' | 'json'>('txt');
   const [copied, setCopied] = useState(false);
@@ -420,6 +422,24 @@ export function NarrationAudioPanel({
             />
           </label>
         </div>
+
+        {/* Built-in Template B Voiceover Quick-Restore */}
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              setAudioStatus('Загружаем и синхронизируем встроенную озвучку…');
+              await onLoadBundledAudio();
+              setAudioStatus('Встроенная озвучка (Тема целиком, 5:12) синхронизирована со всеми 22 шагами.');
+            } catch {
+              setAudioStatus('Не удалось загрузить встроенный аудиофайл.');
+            }
+          }}
+          className="flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-sky-800 dark:text-sky-200 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-800 rounded-lg transition-colors cursor-pointer"
+        >
+          <Volume2 className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+          <span>Вставить встроенную озвучку (Тема целиком · 5:12)</span>
+        </button>
 
         {audioStatus && (
           <p className="text-xs text-sky-700 dark:text-sky-300 font-medium">{audioStatus}</p>
