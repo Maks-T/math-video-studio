@@ -1,0 +1,6 @@
+{
+  "description": "Manifest of lesson audio files committed in the repository for web-studio auto-load. Run `npm run sync:audio` after adding files to public/assets/course-audio/.",
+  "files": {
+    "13-tema-celikom": "/assets/aistudio/Generated_Audio_December_06__2026_-_11_52AM_6834b124.wav"
+  }
+}

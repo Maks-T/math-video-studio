@@ -10,7 +10,8 @@
     "test": "vitest run",
     "preview": "vite preview",
     "clean": "rm -rf dist render-dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "sync:audio": "node scripts/sync-course-audio.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",

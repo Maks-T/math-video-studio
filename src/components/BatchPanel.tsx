@@ -396,9 +396,10 @@ export function BatchPanel({
         </div>
 
         <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-          Все 12 тем учебника «Народная асвета» и 13-й обзорный урок «Тема целиком» (с уже встроенной озвучкой 5:12).
-          Обе версии имеют одинаковый тайминг: один аудиофайл <code className="font-mono text-slate-800 dark:text-slate-200">01-…wav</code>{' '}
-          автоматически подхватывается в Kaggle и сводится сразу в 16:9 и 9:16 с возобновлением при обрыве сессии.
+          Все 12 тем учебника «Народная асвета» и 13-й обзорный урок «Тема целиком» (со встроенной озвучкой 5:12).
+          Положите аудиофайлы <code className="font-mono text-slate-800 dark:text-slate-200">01-….mp3/wav</code> в папку
+          репозитория <code className="font-mono text-slate-800 dark:text-slate-200">public/assets/course-audio/</code> (или в Kaggle Dataset) —
+          Kaggle подхватит их автоматически и сведёт сразу в 16:9 и 9:16 с возобновлением при обрыве сессии.
         </p>
 
         <button

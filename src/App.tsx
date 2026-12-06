@@ -24,7 +24,9 @@ import {
   BUNDLED_TOPIC_TITLE,
   loadBundledAudioAssets,
   matchesBundledFullTopic,
+  tryLoadRepoLessonAudio,
 } from './audio/bundledAudio';
+import { detectSilenceMarkers } from './audio/audioManager';
 import { StudioPreview } from './components/StudioPreview';
 import { ScenarioEditor } from './components/ScenarioEditor';
 import { NarrationAudioPanel } from './components/NarrationAudioPanel';
@@ -508,6 +510,49 @@ function StudioApp() {
                     });
                     if (keepAspect === '9:16') {
                       handleUpdateStyle({ aspectRatio: '9:16' });
+                    }
+                    if (!item.hasBundledAudio) {
+                      void tryLoadRepoLessonAudio(item.slug).then((loaded) => {
+                        if (!loaded || loaded.durationSec <= 0) return;
+                        rawAudioBlobsRef.current.set('__single__', {
+                          fileName: loaded.fileName,
+                          blob: loaded.blob,
+                        });
+                        if (loaded.buffer) {
+                          decodedAudioMapRef.current.set('__single__', loaded.buffer);
+                        }
+                        if (loaded.peaks.length > 0) {
+                          setWaveformPeaks(loaded.peaks);
+                        }
+                        setProject((prev) => {
+                          const markers = loaded.buffer
+                            ? detectSilenceMarkers(
+                                loaded.buffer,
+                                prev.steps.map((s) => s.id)
+                              )
+                            : prev.steps.map((s, idx) => ({
+                                stepId: s.id,
+                                timeSec: Number(
+                                  (
+                                    (loaded.durationSec * idx) /
+                                    Math.max(1, prev.steps.length)
+                                  ).toFixed(2)
+                                ),
+                              }));
+                          return {
+                            ...prev,
+                            audio: {
+                              ...prev.audio,
+                              mode: 'single',
+                              singleFileName: loaded.fileName,
+                              singleAudioUrl: loaded.url,
+                              singleDurationSec: Number(loaded.durationSec.toFixed(3)),
+                              markers,
+                              offsetSec: 0,
+                            },
+                          };
+                        });
+                      });
                     }
                   }}
                   onSetPreviewAspect={(aspect) => handleUpdateStyle({ aspectRatio: aspect })}

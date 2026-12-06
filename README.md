@@ -115,7 +115,10 @@ subprocess.check_call([sys.executable, str(REPO_DIR / "kaggle" / "run_kaggle.py"
 
 ### Генерация полного курса для десктопа (16:9) и телефона (9:16) в Kaggle
 
-Включите **Internet On** (и при желании **GPU T4 x2 / P100**) в Kaggle Notebook. Чтобы прикрепить свою озвучку, добавьте Kaggle Dataset с аудиофайлами (`.wav`/`.mp3`/`.m4a`/`.ogg`/`.flac`), названными по именам уроков (`01-minus-pered-skobkoy-bazovyy.wav` … `13-tema-celikom.wav`, или коротко `01.mp3`, `02.wav` …). Тексты всех 13 уроков и памятку `README-AUDIO.txt` можно скачать одной кнопкой на вкладке **«Пакет»** (или взять в `kaggle/default-course/scripts/`). Для 13-го обзорного урока встроенная озвучка `5:12` подхватывается автоматически.
+Включите **Internet On** (и при желании **GPU T4 x2 / P100**) в Kaggle Notebook. Чтобы добавить свою озвучку прямо в репозиторий `Maks-T/math-video-studio`:
+1. Положите готовые аудиофайлы (`.mp3`/`.wav`/`.m4a`/`.ogg`/`.flac`) в папку **`public/assets/course-audio/`** (имена `01-minus-pered-skobkoy-bazovyy.mp3` … `12-uchebnik-minus-a-plus-b-minus-c.mp3`, или коротко `01.mp3`, `02.wav` … — полный список в `public/assets/course-audio/README.md`). Для 13-го обзорного урока встроенная озвучка `5:12` уже лежит в репозитории и подхватывается автоматически.
+2. Запустите `npm run sync:audio` (обновит манифест для веб-студии) и запушьте `public/assets/course-audio/` в ветку `main` — тогда Kaggle заберёт все аудиофайлы сам при `git clone`, отдельный Kaggle Dataset не нужен (но при желании аудио можно подключить и через Kaggle Dataset).
+3. Тексты всех 13 уроков можно копировать по одному во вкладке **«Пакет»** (кнопки «Копировать» / «Текст») или скачать архивом «Все тексты озвучки (.zip)».
 
 Вставьте в одну ячейку Kaggle и запустите:
 

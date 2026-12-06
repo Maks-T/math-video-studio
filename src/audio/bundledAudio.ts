@@ -117,3 +117,57 @@ export async function loadBundledAudioAssets(numPeaks = 220): Promise<LoadedBund
     buffer: decoded?.buffer ?? null,
   };
 }
+
+let cachedRepoAudioIndex: Record<string, string> | null = null;
+
+async function getRepoAudioIndex(): Promise<Record<string, string>> {
+  if (cachedRepoAudioIndex) return cachedRepoAudioIndex;
+  try {
+    const res = await fetch('/assets/course-audio/index.json');
+    if (!res.ok) return {};
+    const data = (await res.json()) as { files?: Record<string, string> };
+    cachedRepoAudioIndex = data.files ?? {};
+    return cachedRepoAudioIndex;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Checks if a lesson audio file has been committed into public/assets/course-audio/
+ * (indexed in index.json) and decodes it for studio playback and sync.
+ */
+export async function tryLoadRepoLessonAudio(
+  slug: string,
+  numPeaks = 160
+): Promise<LoadedBundledAudio | null> {
+  const index = await getRepoAudioIndex();
+  const url = index[slug];
+  if (!url) return null;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const ct = res.headers.get('content-type') || '';
+    if (ct.includes('text/html')) return null;
+
+    const blob = await res.blob();
+    const fileName = url.split('/').pop() || `${slug}.wav`;
+    let decoded: DecodedAudioInfo | null = null;
+    try {
+      decoded = await decodeAudioFile(blob, numPeaks);
+    } catch {
+      decoded = null;
+    }
+    return {
+      blob,
+      fileName,
+      url,
+      durationSec: decoded?.durationSec ?? 0,
+      peaks: decoded?.peaks ?? [],
+      buffer: decoded?.buffer ?? null,
+    };
+  } catch {
+    return null;
+  }
+}

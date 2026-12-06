@@ -427,11 +427,14 @@ def resolve_course_bundle(repo_dir: Path) -> Tuple[Path, Dict[str, Any]]:
 
 
 def collect_audio_candidates(course_bundle_dir: Path, repo_dir: Path) -> List[Path]:
-    """Собирает все пользовательские аудиофайлы из /kaggle/input/**, course_bundle/audio и public/assets/course-audio."""
+    """Собирает все пользовательские аудиофайлы из /kaggle/input/** и папок аудио в репозитории."""
     roots = [
         Path("/kaggle/input"),
         course_bundle_dir / "audio",
         repo_dir / "public" / "assets" / "course-audio",
+        repo_dir / "course-audio",
+        repo_dir / "kaggle" / "default-course" / "audio",
+        repo_dir / "audio",
     ]
     found: List[Path] = []
     seen: Set[Path] = set()
