@@ -8,6 +8,12 @@ import {
   formatNarrationTxt,
 } from '../math/spokenMath';
 import { buildProjectFromTemplate, computeTimeline, getResolutionDimensions } from '../math/projectBuilder';
+import {
+  buildCourseAudioReadme,
+  buildCourseManifest,
+} from '../math/courseBuilder';
+import type { CourseFormat, CourseLessonSpec } from '../math/courseBuilder';
+import { BUNDLED_AUDIO_URL } from '../audio/bundledAudio';
 import { triggerBlobDownload } from './videoExporter';
 
 export interface CloudAudioAsset {
@@ -231,3 +237,89 @@ export async function exportPerStepNarrationZip(
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
   triggerBlobDownload(blob, `${fileBaseName}-narration-by-step.zip`);
 }
+
+/**
+ * Exports all 13 course narration scripts (.txt) with stable slugs + README-AUDIO.txt naming guide.
+ */
+export async function exportCourseNarrationScriptsZip(params: {
+  lessons: CourseLessonSpec[];
+  baseProject: VideoProject;
+  includeLabels?: boolean;
+}): Promise<Blob> {
+  const includeLabels =
+    params.includeLabels ?? params.baseProject.exportSettings.includeLabelsInTxt;
+  const manifest = buildCourseManifest({
+    lessons: params.lessons,
+    formats: ['desktop'],
+    baseStyle: params.baseProject.style,
+    baseExportSettings: {
+      ...params.baseProject.exportSettings,
+      includeLabelsInTxt: includeLabels,
+    },
+    customSpokenDict: params.baseProject.customSpokenDict,
+  });
+
+  const zip = new JSZip();
+  const scriptsFolder = zip.folder('course-narration-scripts')!;
+  scriptsFolder.file('README-AUDIO.txt', buildCourseAudioReadme(params.lessons));
+
+  for (const entry of manifest.lessons) {
+    scriptsFolder.file(`${entry.slug}.txt`, entry.narrationTxt);
+  }
+
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  triggerBlobDownload(blob, 'algebra-course-narration-scripts.zip');
+  return blob;
+}
+
+/**
+ * Exports `course-bundle-kaggle.zip` containing `course-bundle/course.json`,
+ * narration scripts, subtitles, YouTube chapters, audio naming guide, and lesson 13's bundled WAV (if reachable).
+ */
+export async function exportCloudCourseBundle(params: {
+  lessons: CourseLessonSpec[];
+  formats: CourseFormat[];
+  baseProject: VideoProject;
+}): Promise<Blob> {
+  const manifest = buildCourseManifest({
+    lessons: params.lessons,
+    formats: params.formats,
+    baseStyle: params.baseProject.style,
+    baseExportSettings: params.baseProject.exportSettings,
+    customSpokenDict: params.baseProject.customSpokenDict,
+  });
+
+  const zip = new JSZip();
+  const root = zip.folder('course-bundle')!;
+  const scriptsDir = root.folder('scripts')!;
+  const subtitlesDir = root.folder('subtitles')!;
+  const chaptersDir = root.folder('chapters')!;
+
+  root.file('course.json', JSON.stringify(manifest, null, 2));
+  root.file('README-AUDIO.txt', buildCourseAudioReadme(params.lessons));
+
+  for (const entry of manifest.lessons) {
+    scriptsDir.file(`${entry.slug}.txt`, entry.narrationTxt);
+    subtitlesDir.file(`${entry.slug}.srt`, entry.subtitlesSrt);
+    chaptersDir.file(`${entry.slug}-chapters.txt`, entry.chaptersTxt);
+  }
+
+  // Embed lesson 13's pre-synced WAV under audio/13-tema-celikom.wav if accessible
+  const bundledLesson = manifest.lessons.find((l) => l.hasBundledAudio);
+  if (bundledLesson) {
+    try {
+      const resp = await fetch(BUNDLED_AUDIO_URL);
+      if (resp.ok) {
+        const audioBlob = await resp.blob();
+        root.folder('audio')!.file(`${bundledLesson.slug}.wav`, audioBlob);
+      }
+    } catch {
+      // Kaggle runner will automatically fall back to the WAV committed inside the repo
+    }
+  }
+
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  triggerBlobDownload(blob, 'course-bundle-kaggle.zip');
+  return blob;
+}
+

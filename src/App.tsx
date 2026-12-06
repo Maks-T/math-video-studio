@@ -494,14 +494,23 @@ function StudioApp() {
                   batchItems={batchItems}
                   onSetBatchItems={setBatchItems}
                   onExportCloudWithBatch={(items) => handleExportCloudBundle(items)}
-                  onLoadExpressionToStudio={(topic, expr) => {
+                  onLoadLessonToStudio={(item) => {
+                    const tpl = item.template ?? 'single';
+                    const exprs =
+                      item.expressions && item.expressions.length > 0
+                        ? item.expressions
+                        : [item.expression];
+                    const keepAspect = project.style.aspectRatio;
                     handleRebuildProject({
-                      topicTitle: topic,
-                      template: 'single',
-                      expressions: [expr],
+                      topicTitle: item.topicTitle,
+                      template: tpl,
+                      expressions: exprs,
                     });
-                    setActiveTab('scenario');
+                    if (keepAspect === '9:16') {
+                      handleUpdateStyle({ aspectRatio: '9:16' });
+                    }
                   }}
+                  onSetPreviewAspect={(aspect) => handleUpdateStyle({ aspectRatio: aspect })}
                 />
               )}
             </div>

@@ -260,6 +260,9 @@ export interface BatchItem {
   fileName: string;
   topicTitle: string;
   expression: string;
+  template?: TemplateType;
+  expressions?: string[];
+  hasBundledAudio?: boolean;
   status: 'pending' | 'rendering' | 'done' | 'error';
   error?: string;
 }

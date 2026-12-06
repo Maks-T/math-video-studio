@@ -257,10 +257,23 @@ export function sanitizeSpokenText(text: string, dict: Record<string, string> = 
   s = s.replace(/[·•×*]/g, ' умножить на ');
   s = s.replace(/\+/g, ' плюс ');
   s = s.replace(/\^(\d+)/g, (_, d: string) => ` ${ORDINAL_POW[Number(d)] ?? `в степени ${integerToRussian(Number(d))}`} `);
+  // Replace number+variable tokens like "1x", "2ab" before standalone digits/letters
+  s = s.replace(/\b(\d+)([a-zA-Z]{1,4})\b/g, (_, d: string, vars: string) => {
+    const varWords = vars
+      .split('')
+      .map((ch) => spokenVar(ch, dict))
+      .join(' ');
+    return `${integerToRussian(Number(d))} ${varWords}`;
+  });
   // Replace remaining standalone ASCII digits
   s = s.replace(/\b(\d+)\b/g, (_, d: string) => integerToRussian(Number(d)));
-  // Replace remaining isolated Latin letters
-  s = s.replace(/\b([a-zA-Z])\b/g, (_, ch: string) => spokenVar(ch, dict));
+  // Replace remaining isolated Latin variable clusters (e.g. x, ab, xy)
+  s = s.replace(/\b([a-zA-Z]{1,4})\b/g, (_, vars: string) =>
+    vars
+      .split('')
+      .map((ch) => spokenVar(ch, dict))
+      .join(' ')
+  );
   s = s.replace(/[()]/g, '');
   s = s.replace(/\s+,/g, ',');
   s = s.replace(/,\s*,/g, ',');

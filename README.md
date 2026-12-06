@@ -113,11 +113,49 @@ subprocess.check_call([sys.executable, str(REPO_DIR / "kaggle" / "run_kaggle.py"
 
 Скрипт сам склонирует `Maks-T/math-video-studio` (`main`), проверит зависимости, возьмёт ваш `project-bundle` из `/kaggle/input/*` (или встроенный проект с WAV-озвучкой из репозитория), отрендерит 1080p MP4 со звуком и соберёт `/kaggle/working/result.zip`.
 
+### Генерация полного курса для десктопа (16:9) и телефона (9:16) в Kaggle
+
+Включите **Internet On** (и при желании **GPU T4 x2 / P100**) в Kaggle Notebook. Чтобы прикрепить свою озвучку, добавьте Kaggle Dataset с аудиофайлами (`.wav`/`.mp3`/`.m4a`/`.ogg`/`.flac`), названными по именам уроков (`01-minus-pered-skobkoy-bazovyy.wav` … `13-tema-celikom.wav`, или коротко `01.mp3`, `02.wav` …). Тексты всех 13 уроков и памятку `README-AUDIO.txt` можно скачать одной кнопкой на вкладке **«Пакет»** (или взять в `kaggle/default-course/scripts/`). Для 13-го обзорного урока встроенная озвучка `5:12` подхватывается автоматически.
+
+Вставьте в одну ячейку Kaggle и запустите:
+
+```python
+import os, subprocess, sys
+from pathlib import Path
+
+REPO_URL = "https://github.com/Maks-T/math-video-studio.git"
+BRANCH = "main"
+REPO_DIR = Path("/kaggle/working/math-video-studio")
+
+if REPO_DIR.exists():
+    subprocess.check_call(["git", "-C", str(REPO_DIR), "fetch", "--depth", "1", "origin", BRANCH])
+    subprocess.check_call(["git", "-C", str(REPO_DIR), "checkout", BRANCH])
+    subprocess.check_call(["git", "-C", str(REPO_DIR), "reset", "--hard", f"origin/{BRANCH}"])
+else:
+    subprocess.check_call(["git", "clone", "--depth", "1", "--branch", BRANCH, REPO_URL, str(REPO_DIR)])
+
+env = os.environ.copy()
+env["ALGEBRA_MODE"] = "course"
+env["ALGEBRA_FORMATS"] = "desktop,mobile"  # desktop-16x9 (1920x1080) и mobile-9x16 (1080x1920)
+env["ALGEBRA_LESSONS"] = "1-13"            # можно разбить по сессиям: "1-7", затем "8-13"
+env["ALGEBRA_SKIP_WITHOUT_AUDIO"] = "0"    # "1" — пропускать уроки без аудио
+env["ALGEBRA_RESUME_FROM_INPUT"] = "1"     # подхватывать готовые MP4/.done.json из прошлого Output
+
+os.chdir(REPO_DIR)
+subprocess.check_call([sys.executable, str(REPO_DIR / "kaggle" / "run_kaggle.py"), "--mode", "course"], env=env)
+```
+
+Готовый курс сохраняется в `/kaggle/working/course-output/`:
+- `desktop-16x9/` — 13 роликов `1920×1080` + `.done.json` для возобновления при обрыве сессии;
+- `mobile-9x16/` — 13 полных вертикальных роликов `1080×1920` с тем же таймингом и озвучкой;
+- `subtitles/`, `scripts/`, `chapters/`, `course-manifest.json` — субтитры, тексты, главы YouTube и сводка QC.
+- При `ALGEBRA_FETCH_TEXTBOOK_PDFS=1` дополнительно подтягиваются PDF-материалы учебника, конспектов и контрольных из [`Maks-T/pdf-book-splitter`](https://github.com/Maks-T/pdf-book-splitter) (`output/algebra_7`, `output/algebra_conspect_7`, `output/algebra_control_7`).
+
 ### Пошаговый ноутбук (`kaggle/algebra_video_render.ipynb`)
 1. Загрузите `kaggle/algebra_video_render.ipynb` в Kaggle Notebooks.
 2. В правой панели **Notebook options** включите **Internet On** и выберите **Accelerator** (`GPU T4 x2` / `P100` или CPU).
-3. При необходимости подключите свой Dataset с `project-bundle.zip` (из кнопки **«Экспорт для облака»**).
-4. Запустите **Ячейки 0А → 9** по порядку и скачайте `/kaggle/working/result.zip` на вкладке **Output**.
+3. Для рендера всего курса включите `CONFIG["course_mode"] = True` в Ячейке 2 и запустите Ячейку 8 (или подключите свой `project-bundle.zip` для одиночного урока).
+4. Запустите **Ячейки 0А → 9** по порядку и скачайте `/kaggle/working/course-output/` или `/kaggle/working/result.zip` на вкладке **Output**.
 
 ### Решение типовых проблем в Kaggle
 - **«Интернет выключен» в Ячейке 1:** включите *Internet On* в правой панели *Session options* и перезапустите Ячейки 0 и 1.

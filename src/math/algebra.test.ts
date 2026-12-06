@@ -12,6 +12,12 @@ import {
   BUNDLED_FULL_TOPIC_MARKERS,
   BUNDLED_TOPIC_TITLE,
 } from '../audio/bundledAudio';
+import {
+  buildCourseLessonProject,
+  buildCourseManifest,
+  buildFullCourseCatalog,
+  buildKaggleCourseSnippet,
+} from './courseBuilder';
 
 describe('Алгебраическое ядро (7 класс, «Народная асвета»)', () => {
   const requiredCases: Array<[string, string]> = [
@@ -246,4 +252,63 @@ describe('Встроенная озвучка шаблона B («Тема це�
     expect(getSceneAtTime(synced, tl, 309).scene.step.id).toBe('topic-outro');
   });
 });
+
+describe('Полный курс для Kaggle (13 уроков × 16:9 и 9:16)', () => {
+  it('формирует 13 уникальных уроков (12 тем + обзор) с привязкой к учебнику и PDF-материалам', () => {
+    const catalog = buildFullCourseCatalog();
+    expect(catalog.length).toBe(13);
+
+    const slugs = catalog.map((l) => l.slug);
+    expect(new Set(slugs).size).toBe(13);
+    expect(slugs[0]).toBe('01-minus-pered-skobkoy-bazovyy');
+    expect(slugs[12]).toBe('13-tema-celikom');
+    expect(catalog[12].template).toBe('full_topic');
+    expect(catalog[12].hasBundledAudio).toBe(true);
+
+    for (const lesson of catalog) {
+      expect(lesson.sources.textbookPdf).toMatch(/^output\/algebra_7\/.+\.pdf$/);
+      expect(lesson.sources.conspectPdf).toMatch(/^output\/algebra_conspect_7\/.+\.pdf$/);
+      expect(lesson.sources.controlPdf).toMatch(/^output\/algebra_control_7\/.+\.pdf$/);
+    }
+  });
+
+  it('гарантирует идентичное число шагов и длительность для 16:9 и 9:16 каждого урока', () => {
+    const FORBIDDEN = /[−·²³⁴=^*()a-zA-Z]/;
+    const catalog = buildFullCourseCatalog();
+    for (const lesson of catalog) {
+      const desktop = buildCourseLessonProject(lesson, 'desktop');
+      const mobile = buildCourseLessonProject(lesson, 'mobile');
+      const dTl = computeTimeline(desktop);
+      const mTl = computeTimeline(mobile);
+
+      expect(desktop.style.aspectRatio).toBe('16:9');
+      expect(mobile.style.aspectRatio).toBe('9:16');
+      expect(desktop.steps.length).toBe(mobile.steps.length);
+      expect(Math.abs(dTl.totalDurationSec - mTl.totalDurationSec)).toBeLessThan(0.01);
+
+      for (const step of desktop.steps) {
+        expect(FORBIDDEN.test(step.narration), `Символ в озвучке (${lesson.slug}/${step.id}): ${step.narration}`).toBe(false);
+      }
+    }
+  });
+
+  it('строит course.json на 26 видео и корректную 1-ячеечную команду Kaggle', () => {
+    const manifest = buildCourseManifest({ formats: ['desktop', 'mobile'] });
+    expect(manifest.lessonCount).toBe(13);
+    expect(manifest.totalVideos).toBe(26);
+    expect(manifest.bookRepoUrl).toContain('Maks-T/pdf-book-splitter');
+
+    const snippet = buildKaggleCourseSnippet({
+      formats: ['desktop', 'mobile'],
+      lessonsRange: '1-7',
+      skipWithoutAudio: true,
+    });
+    expect(snippet).toContain('Maks-T/math-video-studio.git');
+    expect(snippet).toContain('ALGEBRA_MODE');
+    expect(snippet).toContain('desktop,mobile');
+    expect(snippet).toContain('1-7');
+    expect(snippet).toContain('"1"');
+  });
+});
+
 

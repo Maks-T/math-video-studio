@@ -216,6 +216,23 @@ function drawBackground(
   }
 }
 
+function truncateCanvasText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+  if (maxWidth <= 0) return '';
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  const ellipsis = '…';
+  let lo = 0;
+  let hi = text.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (ctx.measureText(text.slice(0, mid).trimEnd() + ellipsis).width <= maxWidth) {
+      lo = mid;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return lo > 0 ? text.slice(0, lo).trimEnd() + ellipsis : ellipsis;
+}
+
 function drawTopProgressBar(
   ctx: CanvasRenderingContext2D,
   W: number,
@@ -234,21 +251,27 @@ function drawTopProgressBar(
   ctx.fillStyle = pal.accent;
   ctx.fillRect(0, 0, W * clamp01(overallProgress), 8);
 
-  // Step counter text ("Шаг 3 из 7")
   ctx.save();
-  ctx.font = `700 ${isVertical ? 28 : 24}px "Manrope", sans-serif`;
-  ctx.fillStyle = pal.textSecondary;
-  ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`Шаг ${scene.index + 1} из ${scene.totalSteps}  ·  ${scene.step.title}`, padX, topY + 14);
 
-  // Watermark top-right (subtle, readable, never giant ghost text)
-  if (scene.style.watermarkText.trim()) {
+  // Watermark top-right (measured first so left step title never collides on 1080px vertical frames)
+  const watermark = scene.style.watermarkText.trim();
+  let watermarkW = 0;
+  if (watermark) {
     ctx.font = `600 ${isVertical ? 24 : 21}px "Manrope", sans-serif`;
+    watermarkW = ctx.measureText(watermark).width;
     ctx.fillStyle = pal.textMuted;
     ctx.textAlign = 'right';
-    ctx.fillText(scene.style.watermarkText.trim(), W - padX, topY + 14);
+    ctx.fillText(watermark, W - padX, topY + 14);
   }
+
+  // Step counter text ("Шаг 3 из 7 · ...") cleanly truncated to leave gap before watermark
+  ctx.font = `700 ${isVertical ? 26 : 24}px "Manrope", sans-serif`;
+  ctx.fillStyle = pal.textSecondary;
+  ctx.textAlign = 'left';
+  const maxLabelW = W - padX * 2 - (watermarkW > 0 ? watermarkW + 32 : 0);
+  const fullLabel = `Шаг ${scene.index + 1} из ${scene.totalSteps}  ·  ${scene.step.title}`;
+  ctx.fillText(truncateCanvasText(ctx, fullLabel, maxLabelW), padX, topY + 14);
   ctx.restore();
 }
 
@@ -454,10 +477,13 @@ function drawTitleScene(
     plusColor: pal.success,
   });
 
-  // Intro subtitle
+  // Intro subtitle (wrapped cleanly for narrow 9:16 vertical screens)
   ctx.font = `500 ${isVertical ? 30 : 28}px "Manrope", sans-serif`;
   ctx.fillStyle = pal.textSecondary;
-  ctx.fillText(scene.step.ruleShort, W / 2, boxY + boxH + 64);
+  const subLines = wrapCanvasText(ctx, scene.step.ruleShort, W - 140).slice(0, 2);
+  subLines.forEach((line, idx) => {
+    ctx.fillText(line, W / 2, boxY + boxH + 58 + idx * (isVertical ? 42 : 38));
+  });
 
   ctx.restore();
 }
@@ -493,9 +519,10 @@ function drawRuleCardScene(
   ctx.textAlign = 'center';
   ctx.fillText('★  ЗАПОМНИ ПРАВИЛО', W / 2, cardY + 68);
 
-  ctx.font = `800 ${isVertical ? 54 : 56}px "Manrope", sans-serif`;
+  const ruleTitleSize = isVertical && scene.step.ruleName.length > 26 ? 44 : isVertical ? 52 : 56;
+  ctx.font = `800 ${ruleTitleSize}px "Manrope", sans-serif`;
   ctx.fillStyle = pal.textPrimary;
-  ctx.fillText(scene.step.ruleName, W / 2, cardY + 136);
+  ctx.fillText(scene.step.ruleName, W / 2, cardY + 136, cardW - 100);
 
   // Rule body
   ctx.font = `600 ${isVertical ? 36 : 34}px "Manrope", sans-serif`;
@@ -1147,11 +1174,11 @@ function drawFinalBoxScene(
 
     ctx.font = `700 ${isVertical ? 26 : 24}px "Manrope", sans-serif`;
     ctx.fillStyle = pal.accent;
-    ctx.fillText(`Проверка подстановкой (${assignStr})`, cx, checkY + 42);
+    ctx.fillText(`Проверка подстановкой (${assignStr})`, cx, checkY + 42, boxW - 60);
 
-    ctx.font = `700 ${isVertical ? 30 : 28}px "JetBrains Mono", monospace`;
+    ctx.font = `700 ${isVertical ? 28 : 28}px "JetBrains Mono", monospace`;
     ctx.fillStyle = pal.success;
-    ctx.fillText(`Исходное: ${sub.beforeVal}   =   Ответ: ${sub.afterVal}   ✓ Совпадает`, cx, checkY + 92);
+    ctx.fillText(`Исходное: ${sub.beforeVal}   =   Ответ: ${sub.afterVal}   ✓ Совпадает`, cx, checkY + 92, boxW - 60);
     ctx.restore();
   }
 
